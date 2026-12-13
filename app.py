@@ -1,4 +1,3 @@
-
 import json
 import math
 import random
@@ -8,7 +7,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 # =====================================================================
-# 1. 페이지 설정 및 다크 테마 커스텀 CSS
+# 1. 페이지 설정 및 밝아진 소프트 다크 테마 커스텀 CSS
 # =====================================================================
 st.set_page_config(
     page_title="효원시 운영 시뮬레이터 | 8대 시스템 자율 성장 도시",
@@ -24,16 +23,19 @@ st.markdown(
 
     html, body, [class*="css"] {
         font-family: 'Noto Sans KR', sans-serif;
-        background-color: #10131A;
+        background-color: #22293A;
         color: #F1F5F9;
     }
     .stApp {
-        background-color: #10131A;
+        background-color: #22293A;
         color: #F1F5F9;
     }
+    header[data-testid="stHeader"] {
+        background-color: rgba(34, 41, 58, 0.85) !important;
+    }
     section[data-testid="stSidebar"] {
-        background-color: #161A24 !important;
-        border-right: 1px solid #272F42;
+        background-color: #293246 !important;
+        border-right: 1px solid #3D4A66;
     }
     .block-container {
         padding-top: 1.2rem !important;
@@ -43,11 +45,11 @@ st.markdown(
 
     /* 상단 KPI 카드 */
     .kpi-card {
-        background: #1B2130;
-        border: 1px solid #2A3348;
+        background: #2E384F;
+        border: 1px solid #414F6E;
         border-radius: 14px;
         padding: 14px 16px;
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
     }
     .kpi-header {
         display: flex;
@@ -55,7 +57,7 @@ st.markdown(
         align-items: center;
         font-size: 12px;
         font-weight: 600;
-        color: #CBD5E1;
+        color: #E2E8F0;
     }
     .kpi-value {
         font-family: 'JetBrains Mono', monospace;
@@ -66,7 +68,7 @@ st.markdown(
     .kpi-bar-bg {
         width: 100%;
         height: 6px;
-        background: #283146;
+        background: #3E4B68;
         border-radius: 999px;
         margin-top: 8px;
         overflow: hidden;
@@ -89,15 +91,15 @@ st.markdown(
         animation: pulseBorder 2s infinite;
     }
     .event-danger {
-        background: linear-gradient(135deg, rgba(127, 29, 29, 0.55), rgba(30, 36, 51, 0.92));
+        background: linear-gradient(135deg, rgba(153, 27, 27, 0.60), rgba(46, 56, 79, 0.94));
         border: 1.5px solid #F43F5E;
     }
     .event-good {
-        background: linear-gradient(135deg, rgba(6, 95, 70, 0.55), rgba(30, 36, 51, 0.92));
+        background: linear-gradient(135deg, rgba(6, 120, 87, 0.60), rgba(46, 56, 79, 0.94));
         border: 1.5px solid #10B981;
     }
     .event-warn {
-        background: linear-gradient(135deg, rgba(120, 53, 15, 0.55), rgba(30, 36, 51, 0.92));
+        background: linear-gradient(135deg, rgba(146, 64, 14, 0.60), rgba(46, 56, 79, 0.94));
         border: 1.5px solid #F59E0B;
     }
     @keyframes pulseBorder {
@@ -107,14 +109,14 @@ st.markdown(
 
     /* 패널 카드 */
     .panel-box {
-        background: #171B26;
-        border: 1px solid #272F42;
+        background: #2A3347;
+        border: 1px solid #3E4B66;
         border-radius: 14px;
         padding: 16px;
     }
     .sub-card {
-        background: #121620;
-        border: 1px solid #252D40;
+        background: #242C3E;
+        border: 1px solid #38445E;
         border-radius: 12px;
         padding: 12px 14px;
         margin-bottom: 8px;
@@ -453,8 +455,6 @@ def create_initial_state():
                 "year": 2026,
                 "title": "🕰️ 효원시 8대 운영 시스템 가동 시작",
                 "type": "good",
-                "desc": "중앙 시계탑 광장을 중심으로 효원시 운영 시뮬레이션을 시작했습니다.",
-                "target_zone": "clocktower",
                 "impact_str": "중앙 시계탑 광장 기준 도시 시뮬레이션 개시",
             }
         ],
@@ -901,13 +901,13 @@ def build_isometric_map_html(sim: dict) -> str:
       <meta charset="UTF-8" />
       <style>
         * {{ box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans KR', sans-serif; }}
-        body {{ background: #131722; color: #F1F5F9; overflow: hidden; }}
+        body {{ background: #22293A; color: #F1F5F9; overflow: hidden; }}
         #wrap {{
           position: relative;
           width: 100%;
           height: 540px;
-          background: radial-gradient(circle at 50% 45%, #1E273B 0%, #0F131D 78%);
-          border: 1px solid #293246;
+          background: radial-gradient(circle at 50% 45%, #354360 0%, #21283A 80%);
+          border: 1px solid #414F6E;
           border-radius: 16px;
           overflow: hidden;
         }}
@@ -916,9 +916,9 @@ def build_isometric_map_html(sim: dict) -> str:
           position: absolute;
           top: 12px;
           left: 12px;
-          background: rgba(15, 20, 30, 0.88);
+          background: rgba(36, 44, 62, 0.88);
           backdrop-filter: blur(10px);
-          border: 1px solid #2D374E;
+          border: 1px solid #475675;
           border-radius: 12px;
           padding: 10px 13px;
           font-size: 11px;
@@ -926,14 +926,14 @@ def build_isometric_map_html(sim: dict) -> str:
           pointer-events: none;
         }}
         .legend-title {{ font-weight: 800; color: #F8FAFC; margin-bottom: 4px; font-size: 12px; }}
-        .leg-row {{ display: flex; align-items: center; gap: 7px; color: #CBD5E1; }}
+        .leg-row {{ display: flex; align-items: center; gap: 7px; color: #E2E8F0; }}
         .swatch {{ width: 11px; height: 11px; border-radius: 3px; display: inline-block; border: 1px solid rgba(255,255,255,0.35); }}
         .clock-badge {{
           position: absolute;
           top: 12px;
           right: 12px;
-          background: rgba(15, 20, 30, 0.90);
-          border: 1px solid rgba(245, 158, 11, 0.5);
+          background: rgba(36, 44, 62, 0.90);
+          border: 1px solid rgba(245, 158, 11, 0.55);
           border-radius: 10px;
           padding: 7px 12px;
           font-size: 12px;
@@ -946,12 +946,12 @@ def build_isometric_map_html(sim: dict) -> str:
           position: absolute;
           z-index: 30;
           pointer-events: none;
-          background: rgba(13, 18, 28, 0.96);
+          background: rgba(33, 41, 58, 0.96);
           border: 1px solid #38BDF8;
           border-radius: 10px;
           padding: 9px 12px;
           font-size: 12px;
-          box-shadow: 0 10px 25px rgba(0,0,0,0.7);
+          box-shadow: 0 10px 25px rgba(0,0,0,0.55);
           min-width: 210px;
         }}
         .ai-card {{
@@ -960,9 +960,9 @@ def build_isometric_map_html(sim: dict) -> str:
           right: 12px;
           width: 350px;
           max-width: calc(100% - 24px);
-          background: rgba(16, 22, 36, 0.88);
+          background: rgba(36, 44, 62, 0.88);
           backdrop-filter: blur(12px);
-          border: 1px solid rgba(56, 189, 248, 0.4);
+          border: 1px solid rgba(56, 189, 248, 0.45);
           border-radius: 14px;
           padding: 11px 14px;
           font-size: 11.5px;
@@ -994,7 +994,7 @@ def build_isometric_map_html(sim: dict) -> str:
         <div id="tooltip">
           <div id="ttTitle" style="font-weight:800;color:#FFFFFF;margin-bottom:2px;"></div>
           <div id="ttZone" style="font-size:11px;color:#38BDF8;font-weight:700;margin-bottom:3px;"></div>
-          <div id="ttDesc" style="font-size:11px;color:#CBD5E1;"></div>
+          <div id="ttDesc" style="font-size:11px;color:#E2E8F0;"></div>
         </div>
 
         <div class="ai-card" id="aiOverlay"></div>
@@ -1197,7 +1197,7 @@ def build_isometric_map_html(sim: dict) -> str:
         function drawBadge(cx, cy, text, borderColor = 'rgba(255,255,255,0.35)', textColor = '#F8FAFC') {{
           ctx.font = 'bold 10px "Noto Sans KR", sans-serif';
           const tw = ctx.measureText(text).width + 10;
-          ctx.fillStyle = 'rgba(13, 18, 29, 0.86)';
+          ctx.fillStyle = 'rgba(30, 38, 56, 0.88)';
           ctx.beginPath();
           ctx.roundRect(cx - tw / 2, cy - 14, tw, 15, 5);
           ctx.fill();
@@ -1289,7 +1289,7 @@ def build_isometric_map_html(sim: dict) -> str:
               const isHover = hoverTile && hoverTile.r === r && hoverTile.c === c;
 
               if (cell.kind === 'road') {{
-                let roadColor = '#3B475E';
+                let roadColor = '#44526B';
                 if (view === 'traffic') {{
                   roadColor = cong > 65 ? '#DC2626' : (cong > 45 ? '#D97706' : '#059669');
                 }}
@@ -1299,7 +1299,7 @@ def build_isometric_map_html(sim: dict) -> str:
                 // 보도 경계석(연석) 및 차선 점선 표시
                 const isInter = (r === 3 || r === 4 || r === 10 || r === 11) && (c === 3 || c === 4 || c === 10 || c === 11);
                 if (!isInter) {{
-                  ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
+                  ctx.strokeStyle = 'rgba(226, 232, 240, 0.40)';
                   ctx.setLineDash([3, 4]);
                   ctx.lineWidth = 1;
                   ctx.beginPath();
@@ -1318,26 +1318,26 @@ def build_isometric_map_html(sim: dict) -> str:
                   ctx.setLineDash([]);
                 }} else {{
                   // 광폭 교차로 횡단보도 포인트
-                  ctx.fillStyle = 'rgba(241, 245, 249, 0.22)';
+                  ctx.fillStyle = 'rgba(241, 245, 249, 0.25)';
                   ctx.fillRect(x - 4, y - 1.5, 8, 3);
                 }}
                 continue;
               }}
 
               // 구역별 식별 바닥 패드 결정
-              let pad = ZONE_PAD[cell.kind] || {{ fill: '#1E293B', stroke: '#475569' }};
+              let pad = ZONE_PAD[cell.kind] || {{ fill: '#2B374E', stroke: '#526280' }};
               if (view === 'utilities') {{
                 pad = (cell.kind === 'power_plant') ? {{ fill: '#713F12', stroke: '#FDE047' }}
                     : (cell.kind === 'water_plant') ? {{ fill: '#164E63', stroke: '#22D3EE' }}
-                    : {{ fill: '#172030', stroke: '#293548' }};
+                    : {{ fill: '#263147', stroke: '#3B4A68' }};
               }} else if (view === 'civic') {{
                 pad = ['hospital', 'safety_hq', 'campus'].includes(cell.kind)
                     ? {{ fill: '#312E81', stroke: '#F43F5E' }}
-                    : {{ fill: '#172030', stroke: '#293548' }};
+                    : {{ fill: '#263147', stroke: '#3B4A68' }};
               }} else if (view === 'env') {{
                 pad = (cell.kind === 'ind') ? {{ fill: '#691919', stroke: '#F87171' }}
                     : (cell.kind === 'park') ? {{ fill: '#14532D', stroke: '#4ADE80' }}
-                    : {{ fill: '#172030', stroke: '#293548' }};
+                    : {{ fill: '#263147', stroke: '#3B4A68' }};
               }}
 
               // 돌발 이벤트 발생 구역 하이라이트 점멸
@@ -1349,7 +1349,7 @@ def build_isometric_map_html(sim: dict) -> str:
               }}
 
               // 기본 대지 타일 + 내부 구역 패드 이중 렌더링
-              drawDiamond(x, y, L.tw, L.th, '#182030', 'rgba(15,23,42,0.8)', 0.8);
+              drawDiamond(x, y, L.tw, L.th, '#263146', 'rgba(25,33,50,0.75)', 0.8);
               drawDiamond(x, y, L.tw * 0.88, L.th * 0.88, pad.fill, strokeC, strokeW);
             }}
           }}
@@ -1370,360 +1370,4 @@ def build_isometric_map_html(sim: dict) -> str:
           }});
 
           // 2단계: 입체 건물 및 고정 시계탑 렌더링 (Painter's Algorithm 순서)
-          const winLit = blackout ? 'rgba(71,85,105,0.35)' : 'rgba(254, 240, 138, 0.72)';
-
-          for (let r = 0; r < GRID_N; r++) {{
-            for (let c = 0; c < GRID_N; c++) {{
-              const cell = DATA.blocks[r][c];
-              if (cell.kind === 'road') continue;
-              const {{ x, y }} = toIso(r, c, L);
-
-              if (cell.kind === 'clocktower') {{
-                drawCentralClockTower(x, y, L.tw, L.th);
-              }}
-              else if (cell.kind === 'plaza') {{
-                // 시계탑 주변 분수 광장
-                drawBox(x, y, L.tw * 0.56, L.th * 0.56, 4, '#38BDF8', '#0284C7', '#0369A1');
-                const jet = 3 + Math.sin(tick * 0.12 + r + c) * 2;
-                ctx.beginPath();
-                ctx.arc(x, y - 5 - jet, 2.6, 0, Math.PI * 2);
-                ctx.fillStyle = '#BAE6FD';
-                ctx.fill();
-              }}
-              else if (cell.kind === 'park') {{
-                // 연못 + 다층 수목 공원
-                ctx.beginPath();
-                ctx.ellipse(x + 3, y + 1, L.tw * 0.18, L.th * 0.18, 0, 0, Math.PI * 2);
-                ctx.fillStyle = '#0EA5E9';
-                ctx.fill();
-                [[-7, -3, 6.5, '#22C55E'], [4, -6, 7.5, '#16A34A'], [-1, -9, 5.8, '#4ADE80']].forEach(([dx, dy, rad, col]) => {{
-                  ctx.beginPath();
-                  ctx.arc(x + dx, y + dy, rad, 0, Math.PI * 2);
-                  ctx.fillStyle = col;
-                  ctx.fill();
-                }});
-              }}
-              else if (cell.kind === 'res') {{
-                // 주거 지구: 아이보리 벽체 + 붉은 테라코타 박공지붕
-                const bh = 9 + cell.lv * 8;
-                drawBox(x, y, L.tw * 0.58, L.th * 0.58, bh, '#F8FAFC', '#E2E8F0', '#94A3B8', winLit);
-                drawPitchedRoof(x, y, L.tw * 0.62, L.th * 0.62, bh, 8, '#EF4444', '#B91C1C');
-              }}
-              else if (cell.kind === 'com') {{
-                // 상업 지구: 시안 유리 빌딩 + 핑크/시안 네온 사인 보드
-                const bh = 14 + cell.lv * 10;
-                drawBox(x, y, L.tw * 0.64, L.th * 0.64, bh, '#7DD3FC', '#0284C7', '#0369A1', winLit);
-                drawBox(x, y - bh, L.tw * 0.44, L.th * 0.44, 5, '#F472B6', '#EC4899', '#BE185D');
-              }}
-              else if (cell.kind === 'off') {{
-                // 업무·R&D 지구: 인디고 초고층 마천루 + 옥상 첨탑 안테나
-                const bh = 22 + cell.lv * 13;
-                drawBox(x, y, L.tw * 0.60, L.th * 0.60, bh, '#A5B4FC', '#4F46E5', '#312E81', winLit);
-                drawBox(x, y - bh, L.tw * 0.36, L.th * 0.36, 7, '#C7D2FE', '#6366F1', '#4338CA');
-                ctx.beginPath();
-                ctx.moveTo(x, y - bh - 7);
-                ctx.lineTo(x, y - bh - 18);
-                ctx.strokeStyle = '#E0E7FF';
-                ctx.lineWidth = 1.4;
-                ctx.stroke();
-              }}
-              else if (cell.kind === 'ind') {{
-                // 공업 지구: 오렌지 공장동 + 쌍굴뚝 + 연기 애니메이션
-                const bh = 12 + cell.lv * 6;
-                drawBox(x, y, L.tw * 0.68, L.th * 0.68, bh, '#FDBA74', '#EA580C', '#9A3412');
-                drawBox(x - 5, y - bh, 5, 3, 10, '#64748B', '#475569', '#334155');
-                drawBox(x + 5, y - bh, 5, 3, 8, '#64748B', '#475569', '#334155');
-                const sy = y - bh - 12 - ((tick * 0.35 + r * 5) % 13);
-                ctx.beginPath();
-                ctx.arc(x - 5, sy, 3.2, 0, Math.PI * 2);
-                ctx.fillStyle = 'rgba(203, 213, 225, 0.42)';
-                ctx.fill();
-              }}
-              else if (cell.kind === 'power_plant') {{
-                // 발전소 랜드마크
-                drawBox(x, y, L.tw * 0.72, L.th * 0.72, 16, '#FDE047', '#CA8A04', '#854D0E');
-                drawBox(x - 4, y - 16, L.tw * 0.35, L.th * 0.35, 13, '#FEF08A', '#EAB308', '#A16207');
-                if (DATA.showLabels) drawBadge(x, y - 34, '⚡ 발전소', '#FACC15', '#FEF08A');
-              }}
-              else if (cell.kind === 'water_plant') {{
-                // 정수·하수처리장 랜드마크
-                drawBox(x, y, L.tw * 0.72, L.th * 0.72, 12, '#67E8F9', '#0891B2', '#155E75');
-                ctx.beginPath();
-                ctx.ellipse(x, y - 13, L.tw * 0.22, L.th * 0.22, 0, 0, Math.PI * 2);
-                ctx.fillStyle = '#38BDF8';
-                ctx.fill();
-                if (DATA.showLabels) drawBadge(x, y - 24, '💧 정수장', '#22D3EE', '#CFFAFE');
-              }}
-              else if (cell.kind === 'hospital') {{
-                // 종합병원 랜드마크 (화이트 + 레드 크로스)
-                drawBox(x, y, L.tw * 0.66, L.th * 0.66, 26, '#FFFFFF', '#E2E8F0', '#CBD5E1', winLit);
-                ctx.fillStyle = '#EF4444';
-                ctx.fillRect(x - 4, y - 28, 8, 2.6);
-                ctx.fillRect(x - 1.3, y - 30.7, 2.6, 8);
-                if (DATA.showLabels) drawBadge(x, y - 36, '🏥 종합병원', '#FB7185', '#FFE4E6');
-              }}
-              else if (cell.kind === 'safety_hq') {{
-                // 치안·소방본부 랜드마크 (경광등 점멸)
-                drawBox(x, y, L.tw * 0.66, L.th * 0.66, 22, '#FBBF24', '#1E3A8A', '#172554', winLit);
-                ctx.beginPath();
-                ctx.arc(x, y - 25, 3, 0, Math.PI * 2);
-                ctx.fillStyle = (tick % 24 < 12) ? '#EF4444' : '#3B82F6';
-                ctx.fill();
-                if (DATA.showLabels) drawBadge(x, y - 32, '🛡️ 안전본부', '#F59E0B', '#FEF3C7');
-              }}
-              else if (cell.kind === 'campus') {{
-                // 효원대·연구단지 랜드마크
-                drawBox(x, y, L.tw * 0.70, L.th * 0.70, 18, '#818CF8', '#4338CA', '#312E81', winLit);
-                ctx.beginPath();
-                ctx.arc(x, y - 19, 6, Math.PI, 0);
-                ctx.fillStyle = '#34D399';
-                ctx.fill();
-                if (DATA.showLabels) drawBadge(x, y - 30, '🎓 대학·R&D', '#818CF8', '#E0E7FF');
-              }}
-            }}
-          }}
-
-          // 구역 대표 라벨 표시 (토글 ON일 때)
-          if (DATA.showLabels) {{
-            const zoneAnchors = [
-              [1, 13, '🏭 공업특구', '#FB923C'],
-              [6, 6,  '🛍️ 도심상업', '#38BDF8'],
-              [9, 5,  '🏢 업무·R&D', '#818CF8'],
-              [1, 8,  '🏘️ 북부주거', '#FCA5A5'],
-              [13, 8, '🏘️ 남부주거', '#FCA5A5'],
-            ];
-            zoneAnchors.forEach(([zr, zc, label, col]) => {{
-              const p = toIso(zr, zc, L);
-              drawBadge(p.x, p.y - 44, label, col, '#F8FAFC');
-            }});
-          }}
-
-          // 중앙 시계탑 고정 타이틀 뱃지
-          const ct = toIso(MID, MID, L);
-          drawBadge(ct.x, ct.y - 84, '🕰️ 효원시 중앙 시계탑 (중심 고정)', '#FBBF24', '#FDE68A');
-
-          // 3단계: 광폭 4차선 도로 차량 양방향 주행
-          cars.forEach((car) => {{
-            car.pos = (car.pos + car.speed * car.dir + GRID_N) % GRID_N;
-            const r = car.horiz ? car.lane : car.pos;
-            const c = car.horiz ? car.pos : car.lane;
-            const {{ x, y }} = toIso(r, c, L);
-
-            ctx.beginPath();
-            ctx.ellipse(x, y - 1.8, 3.4, 2.2, 0, 0, Math.PI * 2);
-            ctx.fillStyle = car.color;
-            ctx.fill();
-            ctx.strokeStyle = '#0F172A';
-            ctx.lineWidth = 0.7;
-            ctx.stroke();
-          }});
-
-          requestAnimationFrame(render);
-        }}
-        requestAnimationFrame(render);
-
-        // 마우스 호버 구역 상세 툴팁
-        const INFO_MAP = {{
-          clocktower: ['🕰️ 효원시 중앙 시계탑', '도심 중심점 (고정 랜드마크)', '알론소 입찰지대 기준점(d=0) · 시민 광장 및 상권 중심'],
-          plaza:      ['⛲ 시계탑 중앙 분수광장', '중앙 광장 구역 (고정)', '시민 휴식처 및 문화축제 개최 공간'],
-          road:       ['🛣️ 왕복 4차선 광폭 간선대로', '② 교통 시스템 인프라', `현재 도로 혼잡도 ${{DATA.metrics.transport.congestion}}% · 통근 ${{DATA.metrics.transport.commute_min}}분`],
-          com:        ['🛍️ 도심 상업 타워', '상업 지구 (Commercial)', '쇼핑몰·음식점·서비스업 밀집 구역'],
-          off:        ['🏢 첨단 업무·R&D 빌딩', '업무·연구 지구 (Office & R&D)', '기업 본사 및 지식산업 오피스 구역'],
-          res:        ['🏘️ 효원 주거 단지', '주거 지구 (Residential)', '테라코타 지붕 아파트 및 정주 생활권'],
-          ind:        ['🏭 스마트 공업·물류 단지', '공업 지구 (Industrial)', '지역 GDP 생산 거점 · 환경오염 관리 필요'],
-          park:       ['🌳 도시 생태공원·녹지', '녹지 구역 (Green Zone)', `대기 정화 및 녹지 비율(${{DATA.metrics.environment.green_ratio}}%) 기여`],
-          power_plant:['⚡ 효원 복합 발전·변전소', '⑥ 전력 시스템 핵심 거점', `발전 ${{DATA.metrics.power.supply}} / 수요 ${{DATA.metrics.power.demand}} (안정성 ${{DATA.metrics.power.stability}}%)`],
-          water_plant:['💧 효원 정수·하수처리장', '⑦ 상하수도 핵심 거점', `상수공급 ${{DATA.metrics.water.supply}} · 하수처리율 ${{DATA.metrics.water.treatment_rate}}%`],
-          hospital:   ['🏥 효원 권역 종합병원', '③ 의료 시스템 핵심 거점', `병상 가동률 ${{DATA.metrics.healthcare.bed_usage}}% · 의료 만족도 ${{DATA.metrics.healthcare.satisfaction}}%`],
-          safety_hq:  ['🛡️ 치안·소방 통합안전본부', '④ 치안·안전 핵심 거점', `범죄율 ${{DATA.metrics.safety.crime_rate}} · 평균 출동 ${{DATA.metrics.safety.dispatch_min}}분`],
-          campus:     ['🎓 효원대학교·산학연구단지', '⑤ 교육·연구 핵심 거점', `교육수준 ${{DATA.metrics.education.edu_level}}점 · 총요소생산성 A 견인`],
-        }};
-
-        canvas.addEventListener('mousemove', (e) => {{
-          const rect = canvas.getBoundingClientRect();
-          const mx = e.clientX - rect.left;
-          const my = e.clientY - rect.top;
-          const L = getLayout();
-
-          const dx = mx - L.ox;
-          const dy = my - L.oy;
-          const c = Math.round((dx / (L.tw / 2) + dy / (L.th / 2)) / 2);
-          const r = Math.round((dy / (L.th / 2) - dx / (L.tw / 2)) / 2);
-
-          const tip = document.getElementById('tooltip');
-          if (r >= 0 && r < GRID_N && c >= 0 && c < GRID_N) {{
-            hoverTile = {{ r, c }};
-            const cell = DATA.blocks[r][c];
-            const info = INFO_MAP[cell.kind] || ['도시 구역', '일반', ''];
-            const r0 = Math.max(50, Math.round(115 + DATA.budgets.transport * 1.1 + DATA.budgets.economy * 0.8 - DATA.metrics.environment.air_pollution * 0.65));
-            const localRent = Math.max(15, Math.round(r0 - cell.dist * 7.5));
-
-            document.getElementById('ttTitle').textContent = cell.lv > 0 && ['res','com','off','ind'].includes(cell.kind)
-              ? `${{info[0]}} (${{cell.lv}}단계)` : info[0];
-            document.getElementById('ttZone').textContent = `${{info[1]}} | 시계탑 거리 d=${{cell.dist}} · 지대 R=${{localRent}}`;
-            document.getElementById('ttDesc').textContent = info[2];
-
-            tip.style.left = `${{Math.min(L.W - 245, mx + 15)}}px`;
-            tip.style.top = `${{Math.max(12, my - 12)}}px`;
-            tip.style.display = 'block';
-          }} else {{
-            hoverTile = null;
-            tip.style.display = 'none';
-          }}
-        }});
-
-        canvas.addEventListener('mouseleave', () => {{
-          hoverTile = null;
-          document.getElementById('tooltip').style.display = 'none';
-        }});
-      </script>
-    </body>
-    </html>
-    """
-
-
-# =====================================================================
-# 6. 좌측 사이드바 컨트롤러 및 메인 화면
-# =====================================================================
-sim = st.session_state.sim
-
-with st.sidebar:
-    st.markdown(
-        f"""<div style='text-align:center;padding-bottom:8px;'>
-        <span style='color:#34D399;font-size:11px;font-weight:800;'>● 8-SYSTEM AUTONOMOUS ENGINE</span>
-        <h2 style='margin:6px 0;color:#FFFFFF;font-size:21px;'>효원시 운영 시뮬레이터</h2>
-        <div style='font-size:12px;color:#94A3B8;'>현재: <b>{sim['year']}년 ({sim['turn']}년차)</b> · Gini {sim['gini']:.3f}</div></div>""",
-        unsafe_allow_html=True,
-    )
-    a, b = st.columns([2, 1])
-    with a:
-        if st.button("⏩ NEXT TURN [1년 진행]", type="primary", use_container_width=True):
-            advance_turn()
-            st.rerun()
-    with b:
-        if st.button("🔄 초기화", use_container_width=True):
-            st.session_state.sim = create_initial_state()
-            st.rerun()
-
-    st.divider()
-    st.markdown("##### 🤖 자율 시뮬레이션 & 돌발 이벤트")
-    sim["auto_run"] = st.toggle("랜덤 자율 시뮬레이션 자동 실행", value=sim["auto_run"])
-    sim["auto_interval"] = st.slider("진행 주기(초)", 1.0, 8.0, float(sim["auto_interval"]), 0.5)
-    sim["event_prob"] = st.slider("돌발 확률(%)", 0, 100, int(sim["event_prob"]), 5)
-    sim["auto_policy_drift"] = st.checkbox("🎲 AI 의회 자율 예산·세율 미세 변동", value=sim["auto_policy_drift"])
-    if st.button("🎲 돌발 이벤트 즉시 발생", use_container_width=True):
-        trigger_sudden_event(sim, forced=True)
-        st.rerun()
-    if sim["auto_run"]:
-        st.caption("자동 진행은 아래 '자동 진행 1년' 버튼으로 실행할 수 있습니다.")
-        if st.button("▶ 자동 진행 1년", use_container_width=True):
-            advance_turn(is_auto=True)
-            st.rerun()
-
-    st.divider()
-    st.markdown("##### 🏛️ 조세 및 재정 정책")
-    sim["income_tax"] = st.slider("소득세율(%)", 5, 35, int(sim["income_tax"]))
-    sim["corp_tax"] = st.slider("법인세율(%)", 5, 35, int(sim["corp_tax"]))
-    st.caption("단위: 억 원 / 연간 운영 예산")
-    for system in SYSTEM_DEFS:
-        sid = system["id"]
-        sim["budgets"][sid] = st.slider(
-            f"{system['icon']} {system['name']} 예산",
-            5, 45, int(sim["budgets"][sid]), key=f"budget_{sid}"
-        )
-
-# 상단 요약 지표
-st.title("🕰️ 효원시 운영 시뮬레이터")
-st.caption("8대 도시 시스템이 서로 영향을 주며 변화하는 효원시 운영 시뮬레이션")
-if sim.get("last_event"):
-    ev = sim["last_event"]
-    ev_type = ev.get("type", "warn")
-    cls = "event-good" if ev_type == "good" else ("event-danger" if ev_type == "danger" else "event-warn")
-    ev_title = ev.get("title", "도시 운영 기록")
-    ev_desc = ev.get("desc", "상세 설명이 없는 이벤트입니다.")
-    ev_impact = ev.get("impact_str", "영향 정보 없음")
-    st.markdown(
-        f"<div class='event-banner {cls}'><div><b>{ev_title}</b><br><span>{ev_desc}</span></div><div><b>{ev_impact}</b></div></div>",
-        unsafe_allow_html=True,
-    )
-
-kpis = st.columns(5)
-kpi_values = [
-    ("👥 인구", f"{sim['population']:,}명", f"증가율 {sim['pop_growth']:+.2f}%"),
-    ("💹 GDP", f"{sim['gdp']:.2f}조", f"성장률 {sim['gdp_growth']:+.2f}%"),
-    ("💰 재정", f"{sim['budget']:,}억", f"연간 수지 {sim['budget_delta']:+,}억"),
-    ("😊 행복도", f"{sim['happiness']}점", "시민 만족도"),
-    ("👷 실업률", f"{sim['unemployment']:.1f}%", f"물가 {sim['inflation']:.1f}%"),
-]
-for col, (label, value, sub) in zip(kpis, kpi_values):
-    with col:
-        st.markdown(f"<div class='kpi-card'><div class='kpi-header'>{label}</div><div class='kpi-value'>{value}</div><div style='color:#94A3B8;font-size:11px;margin-top:4px'>{sub}</div></div>", unsafe_allow_html=True)
-
-st.markdown("### 🗺️ 효원시 도시 전경")
-map_col, map_side = st.columns([3, 1])
-with map_side:
-    sim["map_view"] = st.selectbox("지도 표시", ["default", "economy", "transport", "environment"],
-        format_func=lambda x: {"default":"기본 구역", "economy":"경제 관점", "transport":"교통 관점", "environment":"환경 관점"}[x],
-        index=["default", "economy", "transport", "environment"].index(sim["map_view"]) if sim["map_view"] in ["default", "economy", "transport", "environment"] else 0)
-    sim["show_labels"] = st.checkbox("지도 명칭 표시", value=sim["show_labels"])
-    st.metric("중앙 시계탑", "고정 랜드마크", "철거·이동 불가")
-    st.metric("교통 혼잡도", f"{sim['sys_metrics']['transport']['congestion']}%")
-    st.metric("대기오염", f"{sim['sys_metrics']['environment']['air_pollution']}%")
-with map_col:
-    components.html(build_isometric_map_html(sim), height=560, scrolling=False)
-
-# 시스템별 세부 현황
-st.markdown("### 🏙️ 8대 운영 시스템")
-tabs = st.tabs([f"{x['icon']} {x['name']}" for x in SYSTEM_DEFS] + ["📊 도시 통계", "🔗 시스템 상호작용", "📜 이벤트 기록"])
-
-system_rows = {
-    "economy": [("GDP", f"{sim['gdp']:.2f}조 원"), ("GDP 성장률", f"{sim['gdp_growth']:+.2f}%"), ("평균 소득", f"{sim['avg_income']:,}천 원"), ("물가상승률", f"{sim['inflation']:.1f}%"), ("지니계수", f"{sim['gini']:.3f}")],
-    "transport": [("평균 통근시간", f"{sim['sys_metrics']['transport']['commute_min']}분"), ("교통 혼잡도", f"{sim['sys_metrics']['transport']['congestion']}%"), ("대중교통 분담률", f"{sim['sys_metrics']['transport']['transit_rate']}%")],
-    "healthcare": [("의료 접근성", f"{sim['sys_metrics']['healthcare']['access']}점"), ("병상 가동률", f"{sim['sys_metrics']['healthcare']['bed_usage']}%"), ("의료 만족도", f"{sim['sys_metrics']['healthcare']['satisfaction']}점")],
-    "safety": [("범죄율", f"{sim['sys_metrics']['safety']['crime_rate']:.1f}"), ("화재 피해 지수", f"{sim['sys_metrics']['safety']['fire_damage']}"), ("평균 출동시간", f"{sim['sys_metrics']['safety']['dispatch_min']:.1f}분")],
-    "education": [("교육 접근성", f"{sim['sys_metrics']['education']['access']}점"), ("교육시설 혼잡도", f"{sim['sys_metrics']['education']['crowding']}%"), ("교육 수준", f"{sim['sys_metrics']['education']['edu_level']}점"), ("총요소생산성 A", f"{sim['tfp_a']:.3f}")],
-    "power": [("전력 공급", f"{sim['sys_metrics']['power']['supply']:,}"), ("전력 수요", f"{sim['sys_metrics']['power']['demand']:,}"), ("전력 안정성", f"{sim['sys_metrics']['power']['stability']}%"), ("정전 여부", "발생" if sim['sys_metrics']['power']['blackout'] else "정상")],
-    "water": [("상수 공급", f"{sim['sys_metrics']['water']['supply']:,}"), ("용수 수요", f"{sim['sys_metrics']['water']['demand']:,}"), ("하수 처리율", f"{sim['sys_metrics']['water']['treatment_rate']}%"), ("단수 여부", "발생" if sim['sys_metrics']['water']['outage'] else "정상")],
-    "environment": [("폐기물 처리율", f"{sim['sys_metrics']['environment']['waste_rate']}%"), ("대기오염", f"{sim['sys_metrics']['environment']['air_pollution']}%"), ("수질", f"{sim['sys_metrics']['environment']['water_quality']}점"), ("녹지 비율", f"{sim['sys_metrics']['environment']['green_ratio']:.1f}%")],
-}
-for idx, system in enumerate(SYSTEM_DEFS):
-    with tabs[idx]:
-        st.markdown(f"#### {system['icon']} {system['name']}")
-        st.write(system["desc"])
-        cols = st.columns(3)
-        for j, (label, value) in enumerate(system_rows[system["id"]]):
-            with cols[j % 3]:
-                st.metric(label, value)
-        st.info(f"현재 배정 예산: {sim['budgets'][system['id']]}억 원")
-        st.markdown("**다른 시스템과의 연계**")
-        for title, impact, color, desc in COUPLING_MATRIX[system["id"]]:
-            st.markdown(f"- **{title} — {impact}**: {desc}")
-
-with tabs[8]:
-    st.markdown("#### 📈 연도별 도시 지표 추이")
-    hist = pd.DataFrame(sim["history"])
-    if not hist.empty:
-        st.line_chart(hist.set_index("year")[["population", "happiness"]])
-        st.line_chart(hist.set_index("year")[["gdp", "budget"]])
-        st.dataframe(hist, use_container_width=True, hide_index=True)
-
-with tabs[9]:
-    st.markdown("#### 🔗 시스템 상호작용 구조")
-    chosen = st.selectbox("분석할 시스템", SYSTEM_DEFS, format_func=lambda x: f"{x['icon']} {x['name']}", key="coupling_select")
-    for title, impact, color, desc in COUPLING_MATRIX[chosen["id"]]:
-        st.markdown(f"**{title} · {impact}**  \n{desc}")
-
-with tabs[10]:
-    st.markdown("#### 📜 최근 돌발 이벤트 및 운영 기록")
-    if sim["event_logs"]:
-        for event in sim["event_logs"]:
-            event_year = event.get("year", sim.get("year", "-"))
-            event_title = event.get("title", "도시 운영 기록")
-            event_desc = event.get("desc", "상세 설명이 없는 기록입니다.")
-            event_impact = event.get("impact_str", "영향 정보 없음")
-            st.markdown(f"**{event_year}년 · {event_title}**  \n{event_desc}  \n영향: {event_impact}")
-            st.divider()
-    else:
-        st.info("아직 기록된 이벤트가 없습니다.")
-
-st.caption("효원시 운영 시뮬레이터 · 팀원 제공 코드의 누락된 마지막 UI 구간을 복구한 실행본")
+          const winLit = blackout ? 'rgba(71,
