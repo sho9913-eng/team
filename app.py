@@ -74,7 +74,7 @@ div[data-baseweb="select"] > div {
 }
 
 .block-container {
-    padding-top: 1.2rem !important;
+    padding-top: 3.6rem !important;
     padding-bottom: 2rem !important;
     max-width: 100% !important;
 }
@@ -901,7 +901,7 @@ MAP_HTML_TEMPLATE = """
     #wrap {
       position: relative;
       width: 100%;
-      height: 540px;
+      height: 590px;
       background: radial-gradient(circle at 50% 42%, #FFFFFF 0%, #E8F0FA 65%, #D6E4F5 100%);
       border: 1px solid #CBD5E1;
       border-radius: 16px;
@@ -1087,10 +1087,12 @@ MAP_HTML_TEMPLATE = """
     function getLayout() {
       const W = wrap.clientWidth;
       const H = wrap.clientHeight;
-      const tw = Math.min(52, Math.max(32, W / 17.5));
+      const maxTwByHeight = (H - 120) / 7.5;
+      const tw = Math.min(50, maxTwByHeight, Math.max(30, W / 18.0));
       const th = tw * 0.50;
+      const gridPixelH = 15 * th;
       const ox = W * 0.50;
-      const oy = H * 0.14;
+      const oy = Math.max(72, (H - gridPixelH) / 2 + 18);
       return { W, H, tw, th, ox, oy };
     }
 
@@ -1733,7 +1735,7 @@ if sim["last_event"]:
 # =====================================================================
 # 8. 중앙 2.5D 아이소메트릭 맵 툴바 및 렌더링
 # =====================================================================
-toolbar_c1, toolbar_c2, toolbar_c3 = st.columns([2.4, 4.2, 1.4])
+toolbar_c1, toolbar_c2, toolbar_c3 = st.columns([2.8, 3.8, 1.4])
 with toolbar_c1:
     auto_badge = "🟢 자율 시뮬레이션 실행 중" if sim["auto_run"] else "⚪ 수동 제어 모드"
     st.markdown(f"#### 🏙️ 효원시 2.5D 맵 (`{auto_badge}`)")
@@ -1757,7 +1759,7 @@ with toolbar_c2:
 with toolbar_c3:
     sim["show_labels"] = st.checkbox("🏷️ 구역·건물 라벨 표시", value=sim["show_labels"])
 
-components.html(build_isometric_map_html(sim), height=550, scrolling=False)
+components.html(build_isometric_map_html(sim), height=605, scrolling=False)
 
 # =====================================================================
 # 9. 하단 4대 분석 탭
