@@ -7,7 +7,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 # =====================================================================
-# 1. 페이지 설정 및 밝아진 소프트 다크 테마 커스텀 CSS
+# 1. 페이지 설정 및 완전 밝은 라이트 테마(Bright Light Mode) 커스텀 CSS
 # =====================================================================
 st.set_page_config(
     page_title="효원시 운영 시뮬레이터 | 8대 시스템 자율 성장 도시",
@@ -20,22 +20,59 @@ CUSTOM_CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
 
-html, body, [class*="css"] {
+/* 브라우저/OS 다크모드 설정과 무관하게 전체 배경을 밝은 라이트 톤으로 강제 적용 */
+:root {
+    color-scheme: light !important;
+}
+
+html, body, [class*="css"],
+.stApp,
+[data-testid="stAppViewContainer"],
+[data-testid="stMain"] {
     font-family: 'Noto Sans KR', sans-serif;
-    background-color: #22293A;
-    color: #F1F5F9;
+    background-color: #F4F7FB !important;
+    color: #0F172A !important;
 }
-.stApp {
-    background-color: #22293A;
-    color: #F1F5F9;
-}
+
 header[data-testid="stHeader"] {
-    background-color: rgba(34, 41, 58, 0.85) !important;
+    background-color: rgba(244, 247, 251, 0.92) !important;
 }
-section[data-testid="stSidebar"] {
-    background-color: #293246 !important;
-    border-right: 1px solid #3D4A66;
+
+section[data-testid="stSidebar"],
+section[data-testid="stSidebar"] > div {
+    background-color: #FFFFFF !important;
+    border-right: 1px solid #DCE3EE !important;
+    color: #0F172A !important;
 }
+
+/* 사이드바 및 본문 텍스트·위젯 라벨 가독성 보장 */
+.stMarkdown, .stMarkdown p, .stMarkdown h1, .stMarkdown h2, .stMarkdown h3, .stMarkdown h4, .stMarkdown h5,
+label, [data-testid="stWidgetLabel"] p, [data-testid="stCaptionContainer"] p,
+div[role="radiogroup"] label span, div[data-baseweb="tab-list"] button p {
+    color: #1E293B !important;
+}
+
+/* 일반 버튼(Secondary) 밝은 스타일 & Primary 버튼 강조 */
+button[kind="secondary"] {
+    background-color: #F8FAFC !important;
+    color: #0F172A !important;
+    border: 1px solid #CBD5E1 !important;
+}
+button[kind="secondary"]:hover {
+    background-color: #E2E8F0 !important;
+    border-color: #94A3B8 !important;
+}
+button[kind="primary"] p, button[kind="primary"] span {
+    color: #FFFFFF !important;
+}
+
+/* 셀렉트박스 등 입력창 밝은 배경 고정 */
+div[data-baseweb="select"] > div {
+    background-color: #FFFFFF !important;
+    color: #0F172A !important;
+    border-color: #CBD5E1 !important;
+}
+
 .block-container {
     padding-top: 1.2rem !important;
     padding-bottom: 2rem !important;
@@ -44,19 +81,19 @@ section[data-testid="stSidebar"] {
 
 /* 상단 KPI 카드 */
 .kpi-card {
-    background: #2E384F;
-    border: 1px solid #414F6E;
+    background: #FFFFFF;
+    border: 1px solid #DCE3EE;
     border-radius: 14px;
     padding: 14px 16px;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
 }
 .kpi-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     font-size: 12px;
-    font-weight: 600;
-    color: #E2E8F0;
+    font-weight: 700;
+    color: #475569;
 }
 .kpi-value {
     font-family: 'JetBrains Mono', monospace;
@@ -67,7 +104,7 @@ section[data-testid="stSidebar"] {
 .kpi-bar-bg {
     width: 100%;
     height: 6px;
-    background: #3E4B68;
+    background: #E2E8F0;
     border-radius: 999px;
     margin-top: 8px;
     overflow: hidden;
@@ -78,7 +115,7 @@ section[data-testid="stSidebar"] {
     transition: width 0.4s ease;
 }
 
-/* 돌발 이벤트 배너 */
+/* 돌발 이벤트 배너 (밝은 배경용 파스텔 강조) */
 .event-banner {
     border-radius: 14px;
     padding: 14px 18px;
@@ -90,35 +127,43 @@ section[data-testid="stSidebar"] {
     animation: pulseBorder 2s infinite;
 }
 .event-danger {
-    background: linear-gradient(135deg, rgba(153, 27, 27, 0.60), rgba(46, 56, 79, 0.94));
+    background: linear-gradient(135deg, #FFF1F2, #FFE4E6);
     border: 1.5px solid #F43F5E;
 }
 .event-good {
-    background: linear-gradient(135deg, rgba(6, 120, 87, 0.60), rgba(46, 56, 79, 0.94));
+    background: linear-gradient(135deg, #ECFDF5, #D1FAE5);
     border: 1.5px solid #10B981;
 }
 .event-warn {
-    background: linear-gradient(135deg, rgba(146, 64, 14, 0.60), rgba(46, 56, 79, 0.94));
+    background: linear-gradient(135deg, #FFFBEB, #FEF3C7);
     border: 1.5px solid #F59E0B;
 }
 @keyframes pulseBorder {
-    0%, 100% { box-shadow: 0 0 12px rgba(56, 189, 248, 0.15); }
-    50% { box-shadow: 0 0 22px rgba(245, 158, 11, 0.35); }
+    0%, 100% { box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06); }
+    50% { box-shadow: 0 4px 18px rgba(245, 158, 11, 0.22); }
 }
 
 /* 패널 카드 */
 .panel-box {
-    background: #2A3347;
-    border: 1px solid #3E4B66;
+    background: #FFFFFF;
+    border: 1px solid #DCE3EE;
     border-radius: 14px;
     padding: 16px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
 }
 .sub-card {
-    background: #242C3E;
-    border: 1px solid #38445E;
+    background: #FFFFFF;
+    border: 1px solid #DCE3EE;
     border-radius: 12px;
     padding: 12px 14px;
     margin-bottom: 8px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+}
+code {
+    background-color: #EEF2FF !important;
+    color: #3730A3 !important;
+    padding: 1px 5px;
+    border-radius: 4px;
 }
 </style>
 """
@@ -133,7 +178,7 @@ SYSTEM_DEFS = [
         "num": "①",
         "name": "경제 시스템",
         "icon": "🏙️",
-        "color": "#A855F7",
+        "color": "#9333EA",
         "default_budget": 24,
         "desc": "GDP, 기업, 산업 생산, 고용, 실업률, 임금, 물가, 조세·재정 관리",
     },
@@ -142,7 +187,7 @@ SYSTEM_DEFS = [
         "num": "②",
         "name": "교통 시스템",
         "icon": "🚆",
-        "color": "#38BDF8",
+        "color": "#0284C7",
         "default_budget": 20,
         "desc": "광폭 도로망, 버스, 도시철도 관리; 혼잡도·통근시간·접근성 결정",
     },
@@ -151,7 +196,7 @@ SYSTEM_DEFS = [
         "num": "③",
         "name": "의료 시스템",
         "icon": "🏥",
-        "color": "#F43F5E",
+        "color": "#E11D48",
         "default_budget": 18,
         "desc": "종합병원, 응급의료센터, 보건소 운영; 병상 가동률·시민 건강 직결",
     },
@@ -160,7 +205,7 @@ SYSTEM_DEFS = [
         "num": "④",
         "name": "치안 및 안전 시스템",
         "icon": "🛡️",
-        "color": "#F59E0B",
+        "color": "#D97706",
         "default_budget": 18,
         "desc": "경찰서, 소방본부, 재난안전센터 관리; 범죄율·화재피해·출동시간 결정",
     },
@@ -169,7 +214,7 @@ SYSTEM_DEFS = [
         "num": "⑤",
         "name": "교육 및 연구 시스템",
         "icon": "🎓",
-        "color": "#6366F1",
+        "color": "#4F46E5",
         "default_budget": 20,
         "desc": "초중고, 효원대, R&D 연구단지 관리; 장기 총요소생산성(A) 견인",
     },
@@ -178,7 +223,7 @@ SYSTEM_DEFS = [
         "num": "⑥",
         "name": "전력 시스템",
         "icon": "⚡",
-        "color": "#EAB308",
+        "color": "#CA8A04",
         "default_budget": 22,
         "desc": "발전소, 변전소, 스마트그리드 관리; 부족 시 대규모 정전 및 생산 차질",
     },
@@ -187,7 +232,7 @@ SYSTEM_DEFS = [
         "num": "⑦",
         "name": "상하수도 시스템",
         "icon": "💧",
-        "color": "#06B6D4",
+        "color": "#0891B2",
         "default_budget": 18,
         "desc": "정수장, 배수망, 하수처리장 운영; 생활·공업용수 공급 및 수질 방어",
     },
@@ -196,7 +241,7 @@ SYSTEM_DEFS = [
         "num": "⑧",
         "name": "환경 및 폐기물 시스템",
         "icon": "♻️",
-        "color": "#10B981",
+        "color": "#059669",
         "default_budget": 20,
         "desc": "자원순환, 대기·수질오염 저감, 도시 녹지 및 공원 확충 담당",
     },
@@ -204,52 +249,52 @@ SYSTEM_DEFS = [
 
 COUPLING_MATRIX = {
     "economy": [
-        ("⑥ 전력 · ⑦ 상하수도", "부하 증가(▲)", "#FBBF24", "산업·상업 확장 시 전력·용수 소비 급증 → 미투자 시 정전·단수 위험"),
-        ("⑧ 환경 및 폐기물", "오염·폐기물(▲)", "#FB7185", "공장 가동 확대가 대기오염과 산업폐기물을 유발(환경 예산으로 상쇄)"),
-        ("② 교통 시스템", "통행량 증가(▲)", "#38BDF8", "고용·물류 확대로 광폭 간선도로의 출퇴근 통행량 압력 상승"),
-        ("④ 치안 및 안전", "불평등·세수 연동", "#C084FC", "소득세·법인세율에 따른 지니계수 변화가 치안 수요와 세수에 영향"),
+        ("⑥ 전력 · ⑦ 상하수도", "부하 증가(▲)", "#D97706", "산업·상업 확장 시 전력·용수 소비 급증 → 미투자 시 정전·단수 위험"),
+        ("⑧ 환경 및 폐기물", "오염·폐기물(▲)", "#E11D48", "공장 가동 확대가 대기오염과 산업폐기물을 유발(환경 예산으로 상쇄)"),
+        ("② 교통 시스템", "통행량 증가(▲)", "#0284C7", "고용·물류 확대로 광폭 간선도로의 출퇴근 통행량 압력 상승"),
+        ("④ 치안 및 안전", "불평등·세수 연동", "#7C3AED", "소득세·법인세율에 따른 지니계수 변화가 치안 수요와 세수에 영향"),
     ],
     "transport": [
-        ("① 경제 시스템 (알론소 k)", "물류·접근성(▲)", "#34D399", "광폭 도로 소통 개선 및 통근 단축으로 도심 입찰지대 및 생산효율 상승"),
-        ("⑧ 환경 및 폐기물", "배기가스 감소(▼)", "#34D399", "대중교통 분담률 상승 및 정체 완화로 도심 대기오염 저감"),
-        ("③ 의료 · ④ 치안", "골든타임 확보", "#38BDF8", "도로 혼잡 완화로 구급차·소방차·순찰차 긴급 출동시간 단축"),
-        ("⑤ 교육 및 연구", "산학 접근성(▲)", "#818CF8", "광역 교통망 확충으로 대학·연구단지 우수 인재 유입 촉진"),
+        ("① 경제 시스템 (알론소 k)", "물류·접근성(▲)", "#059669", "광폭 도로 소통 개선 및 통근 단축으로 도심 입찰지대 및 생산효율 상승"),
+        ("⑧ 환경 및 폐기물", "배기가스 감소(▼)", "#059669", "대중교통 분담률 상승 및 정체 완화로 도심 대기오염 저감"),
+        ("③ 의료 · ④ 치안", "골든타임 확보", "#0284C7", "도로 혼잡 완화로 구급차·소방차·순찰차 긴급 출동시간 단축"),
+        ("⑤ 교육 및 연구", "산학 접근성(▲)", "#4F46E5", "광역 교통망 확충으로 대학·연구단지 우수 인재 유입 촉진"),
     ],
     "healthcare": [
-        ("① 경제 · 인구", "노동활력·정주(▲)", "#34D399", "안정적 병상 가동과 높은 의료 만족도가 인구 유입을 견인"),
-        ("⑦ 상하수도 · ⑧ 환경", "공중보건 연동", "#22D3EE", "대기·수질 악화 시 호흡기·수인성 질환 급증으로 병상 포화 유발"),
-        ("④ 치안 및 안전", "재난 응급의료", "#FBBF24", "대형 사고·화재 돌발 이벤트 발생 시 인명 피해를 최소화"),
-        ("시민 행복도", "행복도 직결", "#FB7185", "병상 가동률 90% 초과 포화 시 시민 행복도가 급격히 하락"),
+        ("① 경제 · 인구", "노동활력·정주(▲)", "#059669", "안정적 병상 가동과 높은 의료 만족도가 인구 유입을 견인"),
+        ("⑦ 상하수도 · ⑧ 환경", "공중보건 연동", "#0891B2", "대기·수질 악화 시 호흡기·수인성 질환 급증으로 병상 포화 유발"),
+        ("④ 치안 및 안전", "재난 응급의료", "#D97706", "대형 사고·화재 돌발 이벤트 발생 시 인명 피해를 최소화"),
+        ("시민 행복도", "행복도 직결", "#E11D48", "병상 가동률 90% 초과 포화 시 시민 행복도가 급격히 하락"),
     ],
     "safety": [
-        ("① 경제 시스템", "투자 신뢰도(▲)", "#34D399", "낮은 범죄율과 신속한 방재 체계로 상권·기업 활동 안정성 확보"),
-        ("⑧ 환경 및 폐기물", "환경재난 차단(▼)", "#FBBF24", "공단·소각장 화재 예방으로 유독가스 누출 등 복합 재난 억제"),
-        ("② 교통 시스템", "출동시간 연동", "#38BDF8", "긴급 출동시간은 안전 예산과 간선도로 혼잡도의 복합 함수로 결정"),
-        ("사회 통합 (지니계수)", "갈등 완충(▲)", "#C084FC", "지니계수 상승 시 발생하는 범죄 압력을 치안 안전망으로 방어"),
+        ("① 경제 시스템", "투자 신뢰도(▲)", "#059669", "낮은 범죄율과 신속한 방재 체계로 상권·기업 활동 안정성 확보"),
+        ("⑧ 환경 및 폐기물", "환경재난 차단(▼)", "#D97706", "공단·소각장 화재 예방으로 유독가스 누출 등 복합 재난 억제"),
+        ("② 교통 시스템", "출동시간 연동", "#0284C7", "긴급 출동시간은 안전 예산과 간선도로 혼잡도의 복합 함수로 결정"),
+        ("사회 통합 (지니계수)", "갈등 완충(▲)", "#7C3AED", "지니계수 상승 시 발생하는 범죄 압력을 치안 안전망으로 방어"),
     ],
     "education": [
-        ("① 경제 (콥-더글라스 A)", "총요소생산성 A(▲)", "#34D399", "교육·R&D 투자가 장기 기술혁신(A)과 고부가가치 성장을 견인"),
-        ("⑧ 환경 및 폐기물", "그린테크 혁신(▲)", "#2DD4BF", "친환경 공정·탄소저감 기술 개발로 산업 오염 배출 계수 완화"),
-        ("② 교통 · ⑥ 전력", "캠퍼스 인프라 수요", "#818CF8", "대학·연구소 확장에 따른 통학 교통 및 연구장비 전력 수요 반영"),
-        ("지니계수 완화", "계층이동 사다리(▲)", "#22D3EE", "공교육 강화와 과밀 학급 해소가 장기 소득 불평등을 완화"),
+        ("① 경제 (콥-더글라스 A)", "총요소생산성 A(▲)", "#059669", "교육·R&D 투자가 장기 기술혁신(A)과 고부가가치 성장을 견인"),
+        ("⑧ 환경 및 폐기물", "그린테크 혁신(▲)", "#0D9488", "친환경 공정·탄소저감 기술 개발로 산업 오염 배출 계수 완화"),
+        ("② 교통 · ⑥ 전력", "캠퍼스 인프라 수요", "#4F46E5", "대학·연구소 확장에 따른 통학 교통 및 연구장비 전력 수요 반영"),
+        ("지니계수 완화", "계층이동 사다리(▲)", "#0891B2", "공교육 강화와 과밀 학급 해소가 장기 소득 불평등을 완화"),
     ],
     "power": [
-        ("① 경제 (GDP 가동률)", "정전 손실 방지", "#34D399", "안정적 전력 예비율 확보 시 첨단 산업·상업 지구 100% 정상 가동"),
-        ("⑦ 상하수도 시스템", "정수·펌프 동력(▲)", "#38BDF8", "정수장과 하수처리장 24시간 가동을 위한 핵심 동력 공급"),
-        ("⑧ 환경 및 폐기물", "발전 배출 관리", "#FBBF24", "전력 과부하 시 비상 발전 가동으로 대기오염이 추가 발생할 수 있음"),
-        ("③ 의료 · ④ 치안", "생명안전망 유지", "#FB7185", "응급실·신호등·방재센터 무정전 전력 공급 유지"),
+        ("① 경제 (GDP 가동률)", "정전 손실 방지", "#059669", "안정적 전력 예비율 확보 시 첨단 산업·상업 지구 100% 정상 가동"),
+        ("⑦ 상하수도 시스템", "정수·펌프 동력(▲)", "#0284C7", "정수장과 하수처리장 24시간 가동을 위한 핵심 동력 공급"),
+        ("⑧ 환경 및 폐기물", "발전 배출 관리", "#D97706", "전력 과부하 시 비상 발전 가동으로 대기오염이 추가 발생할 수 있음"),
+        ("③ 의료 · ④ 치안", "생명안전망 유지", "#E11D48", "응급실·신호등·방재센터 무정전 전력 공급 유지"),
     ],
     "water": [
-        ("⑧ 환경 및 폐기물", "수질·생태계 직결", "#22D3EE", "하수 처리율 상승이 하천 수질 등급과 도시 쾌적도를 개선"),
-        ("① 경제 · 주거지역", "생활·공업용수", "#34D399", "인구·공단 확대 시 물 수요 증가 → 단수 시 행복도·생산성 동반 하락"),
-        ("③ 의료 시스템", "수인성 질환 예방", "#FB7185", "깨끗한 상수도 보급으로 공중보건 수준 유지 및 의료 부하 경감"),
-        ("⑥ 전력 시스템", "송배수 전력 연동", "#FBBF24", "상하수도 설비 증설 시 전력 소비량이 소폭 동반 증가"),
+        ("⑧ 환경 및 폐기물", "수질·생태계 직결", "#0891B2", "하수 처리율 상승이 하천 수질 등급과 도시 쾌적도를 개선"),
+        ("① 경제 · 주거지역", "생활·공업용수", "#059669", "인구·공단 확대 시 물 수요 증가 → 단수 시 행복도·생산성 동반 하락"),
+        ("③ 의료 시스템", "수인성 질환 예방", "#E11D48", "깨끗한 상수도 보급으로 공중보건 수준 유지 및 의료 부하 경감"),
+        ("⑥ 전력 시스템", "송배수 전력 연동", "#D97706", "상하수도 설비 증설 시 전력 소비량이 소폭 동반 증가"),
     ],
     "environment": [
-        ("알론소 입찰지대 R(d)", "도시 지가 방어(▲)", "#34D399", "대기오염 감소와 녹지 확충이 시계탑 도심 및 주거지 가치를 상승시킴"),
-        ("⑦ 상하수도 · ③ 의료", "환경보건 시너지", "#22D3EE", "폐기물 적기 처리와 공원 조성으로 수질 개선 및 시민 건강 증진"),
-        ("① 경제 시스템", "친환경 정주 매력", "#FBBF24", "쾌적한 도시 환경이 고급 인재와 친환경 기업 유치를 촉진"),
-        ("시민 행복도 & 인구", "정주만족도(▲)", "#A3E635", "녹지 비율과 청정 대기질이 시민 행복도와 인구 순유입에 직접 반영"),
+        ("알론소 입찰지대 R(d)", "도시 지가 방어(▲)", "#059669", "대기오염 감소와 녹지 확충이 시계탑 도심 및 주거지 가치를 상승시킴"),
+        ("⑦ 상하수도 · ③ 의료", "환경보건 시너지", "#0891B2", "폐기물 적기 처리와 공원 조성으로 수질 개선 및 시민 건강 증진"),
+        ("① 경제 시스템", "친환경 정주 매력", "#D97706", "쾌적한 도시 환경이 고급 인재와 친환경 기업 유치를 촉진"),
+        ("시민 행복도 & 인구", "정주만족도(▲)", "#16A34A", "녹지 비율과 청정 대기질이 시민 행복도와 인구 순유입에 직접 반영"),
     ],
 }
 
@@ -843,7 +888,7 @@ def advance_turn(is_auto: bool = False):
 
 
 # =====================================================================
-# 5. 2.5D 아이소메트릭 HTML5 캔버스 렌더러 (f-string 미사용 안전 템플릿)
+# 5. 2.5D 아이소메트릭 HTML5 캔버스 렌더러 (밝은 주간 라이트 테마 버전)
 # =====================================================================
 MAP_HTML_TEMPLATE = """
 <!DOCTYPE html>
@@ -852,57 +897,60 @@ MAP_HTML_TEMPLATE = """
   <meta charset="UTF-8" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans KR', sans-serif; }
-    body { background: #22293A; color: #F1F5F9; overflow: hidden; }
+    body { background: #F4F7FB; color: #0F172A; overflow: hidden; }
     #wrap {
       position: relative;
       width: 100%;
       height: 540px;
-      background: radial-gradient(circle at 50% 45%, #354360 0%, #21283A 80%);
-      border: 1px solid #414F6E;
+      background: radial-gradient(circle at 50% 42%, #FFFFFF 0%, #E8F0FA 65%, #D6E4F5 100%);
+      border: 1px solid #CBD5E1;
       border-radius: 16px;
       overflow: hidden;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
     }
     canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
     .legend {
       position: absolute;
       top: 12px;
       left: 12px;
-      background: rgba(36, 44, 62, 0.88);
+      background: rgba(255, 255, 255, 0.93);
       backdrop-filter: blur(10px);
-      border: 1px solid #475675;
+      border: 1px solid #CBD5E1;
       border-radius: 12px;
       padding: 10px 13px;
       font-size: 11px;
       line-height: 1.55;
       pointer-events: none;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
     }
-    .legend-title { font-weight: 800; color: #F8FAFC; margin-bottom: 4px; font-size: 12px; }
-    .leg-row { display: flex; align-items: center; gap: 7px; color: #E2E8F0; }
-    .swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; border: 1px solid rgba(255,255,255,0.35); }
+    .legend-title { font-weight: 800; color: #0F172A; margin-bottom: 4px; font-size: 12px; }
+    .leg-row { display: flex; align-items: center; gap: 7px; color: #334155; font-weight: 500; }
+    .swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; border: 1px solid rgba(15,23,42,0.25); }
     .clock-badge {
       position: absolute;
       top: 12px;
       right: 12px;
-      background: rgba(36, 44, 62, 0.90);
-      border: 1px solid rgba(245, 158, 11, 0.55);
+      background: rgba(255, 255, 255, 0.95);
+      border: 1.5px solid #F59E0B;
       border-radius: 10px;
       padding: 7px 12px;
       font-size: 12px;
-      color: #FDE68A;
-      font-weight: 700;
+      color: #B45309;
+      font-weight: 800;
       pointer-events: none;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
     }
     #tooltip {
       display: none;
       position: absolute;
       z-index: 30;
       pointer-events: none;
-      background: rgba(33, 41, 58, 0.96);
-      border: 1px solid #38BDF8;
+      background: rgba(255, 255, 255, 0.97);
+      border: 1.5px solid #0284C7;
       border-radius: 10px;
       padding: 9px 12px;
       font-size: 12px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.55);
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
       min-width: 210px;
     }
     .ai-card {
@@ -911,14 +959,16 @@ MAP_HTML_TEMPLATE = """
       right: 12px;
       width: 350px;
       max-width: calc(100% - 24px);
-      background: rgba(36, 44, 62, 0.88);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(12px);
-      border: 1px solid rgba(56, 189, 248, 0.45);
+      border: 1.5px solid #38BDF8;
       border-radius: 14px;
       padding: 11px 14px;
       font-size: 11.5px;
       line-height: 1.5;
+      color: #1E293B;
       pointer-events: none;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.10);
     }
   </style>
 </head>
@@ -929,13 +979,13 @@ MAP_HTML_TEMPLATE = """
     <div class="legend">
       <div class="legend-title">🗺️ 효원시 구역 &amp; 랜드마크 식별 범례</div>
       <div class="leg-row"><span class="swatch" style="background:#F59E0B"></span>중앙 시계탑 광장 (정중앙 고정 · d=0)</div>
-      <div class="leg-row"><span class="swatch" style="background:#475569"></span>왕복 4차선 광폭 대로 (2타일 폭 · 황색 중앙선)</div>
+      <div class="leg-row"><span class="swatch" style="background:#64748B"></span>왕복 4차선 광폭 대로 (2타일 폭 · 황색 중앙선)</div>
       <div class="leg-row"><span class="swatch" style="background:#38BDF8"></span>상업 지구 (네온 유리 타워 · 🛍️)</div>
       <div class="leg-row"><span class="swatch" style="background:#818CF8"></span>업무·R&amp;D 지구 (초고층 첨탑 오피스 · 🏢)</div>
       <div class="leg-row"><span class="swatch" style="background:#FCA5A5"></span>주거 지구 (테라코타 박공지붕 단지 · 🏘️)</div>
       <div class="leg-row"><span class="swatch" style="background:#FB923C"></span>공업·물류 단지 (쌍굴뚝 공장 · 🏭)</div>
       <div class="leg-row"><span class="swatch" style="background:#FACC15"></span>발전소(⚡) · 정수장(💧) · 병원(🏥) · 안전(🛡️) · 대학(🎓)</div>
-      <div class="leg-row"><span class="swatch" style="background:#10B981"></span>생태 공원·녹지 (수목 &amp; 연못 · 🌳)</div>
+      <div class="leg-row"><span class="swatch" style="background:#22C55E"></span>생태 공원·녹지 (수목 &amp; 연못 · 🌳)</div>
     </div>
 
     <div class="clock-badge">
@@ -943,9 +993,9 @@ MAP_HTML_TEMPLATE = """
     </div>
 
     <div id="tooltip">
-      <div id="ttTitle" style="font-weight:800;color:#FFFFFF;margin-bottom:2px;"></div>
-      <div id="ttZone" style="font-size:11px;color:#38BDF8;font-weight:700;margin-bottom:3px;"></div>
-      <div id="ttDesc" style="font-size:11px;color:#E2E8F0;"></div>
+      <div id="ttTitle" style="font-weight:800;color:#0F172A;margin-bottom:2px;"></div>
+      <div id="ttZone" style="font-size:11px;color:#0284C7;font-weight:700;margin-bottom:3px;"></div>
+      <div id="ttDesc" style="font-size:11px;color:#334155;"></div>
     </div>
 
     <div class="ai-card" id="aiOverlay"></div>
@@ -962,19 +1012,20 @@ MAP_HTML_TEMPLATE = """
     let tick = 0;
     let hoverTile = null;
 
+    // 밝은 주간 맵에서 구역이 한눈에 구분되는 파스텔 바닥 패드 & 선명한 경계선
     const ZONE_PAD = {
-      clocktower: { fill: '#422D12', stroke: '#FBBF24' },
-      plaza:      { fill: '#1E3A5F', stroke: '#38BDF8' },
-      com:        { fill: '#102C44', stroke: '#38BDF8' },
-      off:        { fill: '#211D47', stroke: '#818CF8' },
-      res:        { fill: '#332626', stroke: '#FCA5A5' },
-      ind:        { fill: '#3B2012', stroke: '#FB923C' },
-      park:       { fill: '#123828', stroke: '#10B981' },
-      power_plant:{ fill: '#3B300E', stroke: '#FACC15' },
-      water_plant:{ fill: '#0E3342', stroke: '#22D3EE' },
-      hospital:   { fill: '#3B1929', stroke: '#FB7185' },
-      safety_hq:  { fill: '#3A2812', stroke: '#F59E0B' },
-      campus:     { fill: '#1D2247', stroke: '#A5B4FC' }
+      clocktower: { fill: '#FEF3C7', stroke: '#D97706' },
+      plaza:      { fill: '#E0F2FE', stroke: '#0284C7' },
+      com:        { fill: '#DBEAFE', stroke: '#2563EB' },
+      off:        { fill: '#E0E7FF', stroke: '#4F46E5' },
+      res:        { fill: '#FFE4E6', stroke: '#E11D48' },
+      ind:        { fill: '#FFEDD5', stroke: '#EA580C' },
+      park:       { fill: '#DCFCE7', stroke: '#16A34A' },
+      power_plant:{ fill: '#FEF9C3', stroke: '#CA8A04' },
+      water_plant:{ fill: '#CFFAFE', stroke: '#0891B2' },
+      hospital:   { fill: '#FCE7F3', stroke: '#E11D48' },
+      safety_hq:  { fill: '#FEF3C7', stroke: '#D97706' },
+      campus:     { fill: '#EDE9FE', stroke: '#6D28D9' }
     };
 
     const baseSpeed = Math.max(0.008, 0.032 - (DATA.metrics.transport.congestion / 100) * 0.02);
@@ -989,7 +1040,7 @@ MAP_HTML_TEMPLATE = """
       { horiz: false, lane: 10, dir:  1 },
       { horiz: false, lane: 11, dir: -1 },
     ];
-    const carColors = ['#38BDF8', '#FBBF24', '#FB7185', '#34D399', '#E2E8F0', '#C084FC'];
+    const carColors = ['#38BDF8', '#FACC15', '#FB7185', '#34D399', '#FFFFFF', '#C084FC'];
     laneConfigs.forEach((cfg, idx) => {
       for (let k = 0; k < 3; k++) {
         cars.push({
@@ -1007,19 +1058,19 @@ MAP_HTML_TEMPLATE = """
       const m = DATA.metrics;
       const el = document.getElementById('aiOverlay');
       if (DATA.lastEvent) {
-        const c = DATA.lastEvent.type === 'good' ? '#34D399' : (DATA.lastEvent.type === 'danger' ? '#FB7185' : '#FBBF24');
+        const c = DATA.lastEvent.type === 'good' ? '#059669' : (DATA.lastEvent.type === 'danger' ? '#E11D48' : '#D97706');
         el.innerHTML = `<div style="font-weight:800;color:${c};margin-bottom:3px;">⚡ 돌발 이벤트: ${DATA.lastEvent.title}</div>` +
-                       `<div style="color:#E2E8F0;">${DATA.lastEvent.impact_str}</div>`;
+                       `<div style="color:#334155;font-weight:500;">${DATA.lastEvent.impact_str}</div>`;
         return;
       }
       if (m.power.blackout) {
-        el.innerHTML = `<b style="color:#FB7185;">[⚡ 정전 경보]</b> 전력 수요(${m.power.demand})가 공급(${m.power.supply})을 초과했습니다! ⑥ 전력 예산을 즉시 확충하세요.`;
+        el.innerHTML = `<b style="color:#E11D48;">[⚡ 정전 경보]</b> 전력 수요(${m.power.demand})가 공급(${m.power.supply})을 초과했습니다! ⑥ 전력 예산을 즉시 확충하세요.`;
       } else if (m.environment.air_pollution > 58) {
-        el.innerHTML = `<b style="color:#FBBF24;">[🌿 대기오염 주의]</b> 대기오염도(${m.environment.air_pollution}%) 상승으로 도심 지가와 행복도가 압박받고 있습니다.`;
+        el.innerHTML = `<b style="color:#D97706;">[🌿 대기오염 주의]</b> 대기오염도(${m.environment.air_pollution}%) 상승으로 도심 지가와 행복도가 압박받고 있습니다.`;
       } else if (m.transport.congestion > 65) {
-        el.innerHTML = `<b style="color:#FBBF24;">[🚆 광폭 대로 정체]</b> 혼잡도(${m.transport.congestion}%), 평균 통근 ${m.transport.commute_min}분입니다. ② 교통 투자를 늘리세요.`;
+        el.innerHTML = `<b style="color:#D97706;">[🚆 광폭 대로 정체]</b> 혼잡도(${m.transport.congestion}%), 평균 통근 ${m.transport.commute_min}분입니다. ② 교통 투자를 늘리세요.`;
       } else {
-        el.innerHTML = `<b style="color:#34D399;">[🤖 AI 보좌관 진단: 정상]</b> 중앙 시계탑 도심과 8대 인프라(전력 ${m.power.stability}%, 하수처리 ${m.water.treatment_rate}%)가 안정적으로 운영 중입니다.`;
+        el.innerHTML = `<b style="color:#059669;">[🤖 AI 보좌관 진단: 정상]</b> 중앙 시계탑 도심과 8대 인프라(전력 ${m.power.stability}%, 하수처리 ${m.water.treatment_rate}%)가 안정적으로 운영 중입니다.`;
       }
     }
     updateOverlayText();
@@ -1073,7 +1124,7 @@ MAP_HTML_TEMPLATE = """
       ctx.closePath();
       ctx.fillStyle = leftC;
       ctx.fill();
-      ctx.strokeStyle = 'rgba(15,23,42,0.55)';
+      ctx.strokeStyle = 'rgba(30,41,59,0.32)';
       ctx.lineWidth = 0.8;
       ctx.stroke();
 
@@ -1135,15 +1186,15 @@ MAP_HTML_TEMPLATE = """
       ctx.fill();
     }
 
-    function drawBadge(cx, cy, text, borderColor = 'rgba(255,255,255,0.35)', textColor = '#F8FAFC') {
+    function drawBadge(cx, cy, text, borderColor = '#94A3B8', textColor = '#0F172A') {
       ctx.font = 'bold 10px "Noto Sans KR", sans-serif';
       const tw = ctx.measureText(text).width + 10;
-      ctx.fillStyle = 'rgba(30, 38, 56, 0.88)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
       ctx.beginPath();
       ctx.roundRect(cx - tw / 2, cy - 14, tw, 15, 5);
       ctx.fill();
       ctx.strokeStyle = borderColor;
-      ctx.lineWidth = 1;
+      ctx.lineWidth = 1.3;
       ctx.stroke();
       ctx.fillStyle = textColor;
       ctx.textAlign = 'center';
@@ -1153,19 +1204,19 @@ MAP_HTML_TEMPLATE = """
     function drawCentralClockTower(cx, cy, tw, th) {
       ctx.beginPath();
       ctx.ellipse(cx, cy, tw * 0.56, th * 0.56, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+      ctx.strokeStyle = 'rgba(217, 119, 6, 0.65)';
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      drawBox(cx, cy + 3, tw * 0.92, th * 0.92, 7, '#F1F5F9', '#CBD5E1', '#94A3B8');
-      drawBox(cx, cy - 4, tw * 0.62, th * 0.62, 26, '#F59E0B', '#D97706', '#B45309', 'rgba(254,249,195,0.8)');
+      drawBox(cx, cy + 3, tw * 0.92, th * 0.92, 7, '#FFFFFF', '#E2E8F0', '#CBD5E1');
+      drawBox(cx, cy - 4, tw * 0.62, th * 0.62, 26, '#F59E0B', '#D97706', '#B45309', 'rgba(255,251,235,0.9)');
       drawBox(cx, cy - 30, tw * 0.42, th * 0.42, 26, '#FBBF24', '#D97706', '#92400E');
 
       [-5, 5].forEach((offsetX, i) => {
         const dialY = cy - 43;
         ctx.beginPath();
         ctx.arc(cx + offsetX, dialY, 4.8, 0, Math.PI * 2);
-        ctx.fillStyle = '#FEF9C3';
+        ctx.fillStyle = '#FFFFFF';
         ctx.fill();
         ctx.strokeStyle = '#78350F';
         ctx.lineWidth = 1.2;
@@ -1200,7 +1251,7 @@ MAP_HTML_TEMPLATE = """
 
       ctx.beginPath();
       ctx.arc(cx, topY - 2, 2.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#FDE047';
+      ctx.fillStyle = '#F59E0B';
       ctx.fill();
     }
 
@@ -1221,15 +1272,15 @@ MAP_HTML_TEMPLATE = """
           const isHover = hoverTile && hoverTile.r === r && hoverTile.c === c;
 
           if (cell.kind === 'road') {
-            let roadColor = '#44526B';
+            let roadColor = '#64748B';
             if (view === 'traffic') {
-              roadColor = cong > 65 ? '#DC2626' : (cong > 45 ? '#D97706' : '#059669');
+              roadColor = cong > 65 ? '#EF4444' : (cong > 45 ? '#F59E0B' : '#10B981');
             }
-            drawDiamond(x, y, L.tw, L.th, roadColor, isHover ? '#38BDF8' : roadColor, isHover ? 2 : 0.6);
+            drawDiamond(x, y, L.tw, L.th, roadColor, isHover ? '#0284C7' : roadColor, isHover ? 2.2 : 0.6);
 
             const isInter = (r === 3 || r === 4 || r === 10 || r === 11) && (c === 3 || c === 4 || c === 10 || c === 11);
             if (!isInter) {
-              ctx.strokeStyle = 'rgba(226, 232, 240, 0.40)';
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
               ctx.setLineDash([3, 4]);
               ctx.lineWidth = 1;
               ctx.beginPath();
@@ -1247,41 +1298,42 @@ MAP_HTML_TEMPLATE = """
               ctx.stroke();
               ctx.setLineDash([]);
             } else {
-              ctx.fillStyle = 'rgba(241, 245, 249, 0.25)';
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
               ctx.fillRect(x - 4, y - 1.5, 8, 3);
             }
             continue;
           }
 
-          let pad = ZONE_PAD[cell.kind] || { fill: '#2B374E', stroke: '#526280' };
+          let pad = ZONE_PAD[cell.kind] || { fill: '#F1F5F9', stroke: '#94A3B8' };
           if (view === 'utilities') {
-            pad = (cell.kind === 'power_plant') ? { fill: '#713F12', stroke: '#FDE047' }
-                : (cell.kind === 'water_plant') ? { fill: '#164E63', stroke: '#22D3EE' }
-                : { fill: '#263147', stroke: '#3B4A68' };
+            pad = (cell.kind === 'power_plant') ? { fill: '#FEF08A', stroke: '#CA8A04' }
+                : (cell.kind === 'water_plant') ? { fill: '#A5F3FC', stroke: '#0891B2' }
+                : { fill: '#F1F5F9', stroke: '#CBD5E1' };
           } else if (view === 'civic') {
             pad = ['hospital', 'safety_hq', 'campus'].includes(cell.kind)
-                ? { fill: '#312E81', stroke: '#F43F5E' }
-                : { fill: '#263147', stroke: '#3B4A68' };
+                ? { fill: '#FCE7F3', stroke: '#E11D48' }
+                : { fill: '#F1F5F9', stroke: '#CBD5E1' };
           } else if (view === 'env') {
-            pad = (cell.kind === 'ind') ? { fill: '#691919', stroke: '#F87171' }
-                : (cell.kind === 'park') ? { fill: '#14532D', stroke: '#4ADE80' }
-                : { fill: '#263147', stroke: '#3B4A68' };
+            pad = (cell.kind === 'ind') ? { fill: '#FECACA', stroke: '#DC2626' }
+                : (cell.kind === 'park') ? { fill: '#BBF7D0', stroke: '#16A34A' }
+                : { fill: '#F1F5F9', stroke: '#CBD5E1' };
           }
 
-          let strokeC = isHover ? '#FFFFFF' : pad.stroke;
-          let strokeW = isHover ? 2.2 : 1.15;
+          let strokeC = isHover ? '#0F172A' : pad.stroke;
+          let strokeW = isHover ? 2.4 : 1.25;
           if (evZone && cell.kind === evZone && (tick % 40 < 22)) {
-            strokeC = '#FDE047';
-            strokeW = 2.4;
+            strokeC = '#E11D48';
+            strokeW = 2.6;
           }
 
-          drawDiamond(x, y, L.tw, L.th, '#263146', 'rgba(25,33,50,0.75)', 0.8);
+          drawDiamond(x, y, L.tw, L.th, '#E2E8F0', 'rgba(148,163,184,0.65)', 0.8);
           drawDiamond(x, y, L.tw * 0.88, L.th * 0.88, pad.fill, strokeC, strokeW);
         }
       }
 
+      // 광폭 4차선 도로 황색 중앙선
       ctx.strokeStyle = '#FACC15';
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 2.0;
       [3.5, 10.5].forEach((midLane) => {
         let s1 = toIso(midLane, -0.4, L);
         let e1 = toIso(midLane, GRID_N - 0.6, L);
@@ -1292,7 +1344,7 @@ MAP_HTML_TEMPLATE = """
         ctx.beginPath(); ctx.moveTo(s2.x, s2.y); ctx.lineTo(e2.x, e2.y); ctx.stroke();
       });
 
-      const winLit = blackout ? 'rgba(71,85,105,0.35)' : 'rgba(254, 240, 138, 0.72)';
+      const winLit = blackout ? 'rgba(100,116,139,0.35)' : 'rgba(255, 255, 255, 0.82)';
 
       for (let r = 0; r < GRID_N; r++) {
         for (let c = 0; c < GRID_N; c++) {
@@ -1308,15 +1360,15 @@ MAP_HTML_TEMPLATE = """
             const jet = 3 + Math.sin(tick * 0.12 + r + c) * 2;
             ctx.beginPath();
             ctx.arc(x, y - 5 - jet, 2.6, 0, Math.PI * 2);
-            ctx.fillStyle = '#BAE6FD';
+            ctx.fillStyle = '#0284C7';
             ctx.fill();
           }
           else if (cell.kind === 'park') {
             ctx.beginPath();
             ctx.ellipse(x + 3, y + 1, L.tw * 0.18, L.th * 0.18, 0, 0, Math.PI * 2);
-            ctx.fillStyle = '#0EA5E9';
+            ctx.fillStyle = '#38BDF8';
             ctx.fill();
-            [[-7, -3, 6.5, '#22C55E'], [4, -6, 7.5, '#16A34A'], [-1, -9, 5.8, '#4ADE80']].forEach(([dx, dy, rad, col]) => {
+            [[-7, -3, 6.5, '#22C55E'], [4, -6, 7.5, '#16A34A'], [-1, -9, 5.8, '#15803D']].forEach(([dx, dy, rad, col]) => {
               ctx.beginPath();
               ctx.arc(x + dx, y + dy, rad, 0, Math.PI * 2);
               ctx.fillStyle = col;
@@ -1325,7 +1377,7 @@ MAP_HTML_TEMPLATE = """
           }
           else if (cell.kind === 'res') {
             const bh = 9 + cell.lv * 8;
-            drawBox(x, y, L.tw * 0.58, L.th * 0.58, bh, '#F8FAFC', '#E2E8F0', '#94A3B8', winLit);
+            drawBox(x, y, L.tw * 0.58, L.th * 0.58, bh, '#FFFFFF', '#F1F5F9', '#CBD5E1', 'rgba(56,189,248,0.45)');
             drawPitchedRoof(x, y, L.tw * 0.62, L.th * 0.62, bh, 8, '#EF4444', '#B91C1C');
           }
           else if (cell.kind === 'com') {
@@ -1335,81 +1387,81 @@ MAP_HTML_TEMPLATE = """
           }
           else if (cell.kind === 'off') {
             const bh = 22 + cell.lv * 13;
-            drawBox(x, y, L.tw * 0.60, L.th * 0.60, bh, '#A5B4FC', '#4F46E5', '#312E81', winLit);
+            drawBox(x, y, L.tw * 0.60, L.th * 0.60, bh, '#A5B4FC', '#4F46E5', '#3730A3', winLit);
             drawBox(x, y - bh, L.tw * 0.36, L.th * 0.36, 7, '#C7D2FE', '#6366F1', '#4338CA');
             ctx.beginPath();
             ctx.moveTo(x, y - bh - 7);
             ctx.lineTo(x, y - bh - 18);
-            ctx.strokeStyle = '#E0E7FF';
-            ctx.lineWidth = 1.4;
+            ctx.strokeStyle = '#4338CA';
+            ctx.lineWidth = 1.5;
             ctx.stroke();
           }
           else if (cell.kind === 'ind') {
             const bh = 12 + cell.lv * 6;
-            drawBox(x, y, L.tw * 0.68, L.th * 0.68, bh, '#FDBA74', '#EA580C', '#9A3412');
+            drawBox(x, y, L.tw * 0.68, L.th * 0.68, bh, '#FDBA74', '#EA580C', '#C2410C');
             drawBox(x - 5, y - bh, 5, 3, 10, '#64748B', '#475569', '#334155');
             drawBox(x + 5, y - bh, 5, 3, 8, '#64748B', '#475569', '#334155');
             const sy = y - bh - 12 - ((tick * 0.35 + r * 5) % 13);
             ctx.beginPath();
             ctx.arc(x - 5, sy, 3.2, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(226, 232, 240, 0.45)';
+            ctx.fillStyle = 'rgba(100, 116, 139, 0.42)';
             ctx.fill();
           }
           else if (cell.kind === 'power_plant') {
-            drawBox(x, y, L.tw * 0.72, L.th * 0.72, 16, '#FDE047', '#CA8A04', '#854D0E');
+            drawBox(x, y, L.tw * 0.72, L.th * 0.72, 16, '#FDE047', '#CA8A04', '#A16207');
             drawBox(x - 4, y - 16, L.tw * 0.35, L.th * 0.35, 13, '#FEF08A', '#EAB308', '#A16207');
-            if (DATA.showLabels) drawBadge(x, y - 34, '⚡ 발전소', '#FACC15', '#FEF08A');
+            if (DATA.showLabels) drawBadge(x, y - 34, '⚡ 발전소', '#CA8A04', '#854D0E');
           }
           else if (cell.kind === 'water_plant') {
-            drawBox(x, y, L.tw * 0.72, L.th * 0.72, 12, '#67E8F9', '#0891B2', '#155E75');
+            drawBox(x, y, L.tw * 0.72, L.th * 0.72, 12, '#67E8F9', '#0891B2', '#0E7490');
             ctx.beginPath();
             ctx.ellipse(x, y - 13, L.tw * 0.22, L.th * 0.22, 0, 0, Math.PI * 2);
-            ctx.fillStyle = '#38BDF8';
+            ctx.fillStyle = '#0284C7';
             ctx.fill();
-            if (DATA.showLabels) drawBadge(x, y - 24, '💧 정수장', '#22D3EE', '#CFFAFE');
+            if (DATA.showLabels) drawBadge(x, y - 24, '💧 정수장', '#0891B2', '#155E75');
           }
           else if (cell.kind === 'hospital') {
-            drawBox(x, y, L.tw * 0.66, L.th * 0.66, 26, '#FFFFFF', '#E2E8F0', '#CBD5E1', winLit);
+            drawBox(x, y, L.tw * 0.66, L.th * 0.66, 26, '#FFFFFF', '#F1F5F9', '#CBD5E1', 'rgba(56,189,248,0.45)');
             ctx.fillStyle = '#EF4444';
             ctx.fillRect(x - 4, y - 28, 8, 2.6);
             ctx.fillRect(x - 1.3, y - 30.7, 2.6, 8);
-            if (DATA.showLabels) drawBadge(x, y - 36, '🏥 종합병원', '#FB7185', '#FFE4E6');
+            if (DATA.showLabels) drawBadge(x, y - 36, '🏥 종합병원', '#E11D48', '#9F1239');
           }
           else if (cell.kind === 'safety_hq') {
-            drawBox(x, y, L.tw * 0.66, L.th * 0.66, 22, '#FBBF24', '#1E3A8A', '#172554', winLit);
+            drawBox(x, y, L.tw * 0.66, L.th * 0.66, 22, '#FBBF24', '#1D4ED8', '#1E3A8A', winLit);
             ctx.beginPath();
             ctx.arc(x, y - 25, 3, 0, Math.PI * 2);
             ctx.fillStyle = (tick % 24 < 12) ? '#EF4444' : '#3B82F6';
             ctx.fill();
-            if (DATA.showLabels) drawBadge(x, y - 32, '🛡️ 안전본부', '#F59E0B', '#FEF3C7');
+            if (DATA.showLabels) drawBadge(x, y - 32, '🛡️ 안전본부', '#D97706', '#92400E');
           }
           else if (cell.kind === 'campus') {
             drawBox(x, y, L.tw * 0.70, L.th * 0.70, 18, '#818CF8', '#4338CA', '#312E81', winLit);
             ctx.beginPath();
             ctx.arc(x, y - 19, 6, Math.PI, 0);
-            ctx.fillStyle = '#34D399';
+            ctx.fillStyle = '#10B981';
             ctx.fill();
-            if (DATA.showLabels) drawBadge(x, y - 30, '🎓 대학·R&D', '#818CF8', '#E0E7FF');
+            if (DATA.showLabels) drawBadge(x, y - 30, '🎓 대학·R&D', '#4F46E5', '#312E81');
           }
         }
       }
 
       if (DATA.showLabels) {
         const zoneAnchors = [
-          [1, 13, '🏭 공업특구', '#FB923C'],
-          [6, 6,  '🛍️ 도심상업', '#38BDF8'],
-          [9, 5,  '🏢 업무·R&D', '#818CF8'],
-          [1, 8,  '🏘️ 북부주거', '#FCA5A5'],
-          [13, 8, '🏘️ 남부주거', '#FCA5A5'],
+          [1, 13, '🏭 공업특구', '#EA580C'],
+          [6, 6,  '🛍️ 도심상업', '#0284C7'],
+          [9, 5,  '🏢 업무·R&D', '#4F46E5'],
+          [1, 8,  '🏘️ 북부주거', '#E11D48'],
+          [13, 8, '🏘️ 남부주거', '#E11D48'],
         ];
         zoneAnchors.forEach(([zr, zc, label, col]) => {
           const p = toIso(zr, zc, L);
-          drawBadge(p.x, p.y - 44, label, col, '#F8FAFC');
+          drawBadge(p.x, p.y - 44, label, col, '#0F172A');
         });
       }
 
       const ct = toIso(MID, MID, L);
-      drawBadge(ct.x, ct.y - 84, '🕰️ 효원시 중앙 시계탑 (중심 고정)', '#FBBF24', '#FDE68A');
+      drawBadge(ct.x, ct.y - 84, '🕰️ 효원시 중앙 시계탑 (중심 고정)', '#D97706', '#92400E');
 
       cars.forEach((car) => {
         car.pos = (car.pos + car.speed * car.dir + GRID_N) % GRID_N;
@@ -1519,12 +1571,12 @@ sim = st.session_state.sim
 with st.sidebar:
     sidebar_header = (
         '<div style="text-align:center; padding-bottom:6px;">'
-        '<span style="background:rgba(16,185,129,0.18); border:1px solid rgba(16,185,129,0.45); '
-        'color:#34D399; font-size:10px; font-weight:800; padding:2px 9px; border-radius:999px;">'
+        '<span style="background:#ECFDF5; border:1px solid #10B981; '
+        'color:#047857; font-size:10px; font-weight:800; padding:2px 9px; border-radius:999px;">'
         "● 8-SYSTEM AUTONOMOUS ENGINE</span>"
-        '<h2 style="margin:6px 0 2px 0; color:#FFFFFF; font-weight:800; font-size:21px;">효원시 운영 시뮬레이터</h2>'
-        f'<div style="font-size:12px; color:#CBD5E1;">현재: <b style="color:#FFFFFF;">{sim["year"]}년 ({sim["turn"]}년차)</b> '
-        f'| Gini: <b style="color:#38BDF8;">{sim["gini"]:.3f}</b></div></div>'
+        '<h2 style="margin:6px 0 2px 0; color:#0F172A; font-weight:800; font-size:21px;">효원시 운영 시뮬레이터</h2>'
+        f'<div style="font-size:12px; color:#475569;">현재: <b style="color:#0F172A;">{sim["year"]}년 ({sim["turn"]}년차)</b> '
+        f'| Gini: <b style="color:#0284C7;">{sim["gini"]:.3f}</b></div></div>'
     )
     st.markdown(sidebar_header, unsafe_allow_html=True)
 
@@ -1593,19 +1645,19 @@ pol = m["environment"]["air_pollution"]
 kpi_cols = st.columns(5)
 
 pop_sign = "+" if sim["pop_growth"] >= 0 else ""
-pop_color = "#34D399" if sim["pop_growth"] >= 0 else "#FB7185"
+pop_color = "#059669" if sim["pop_growth"] >= 0 else "#E11D48"
 kpi_cols[0].markdown(
     f'<div class="kpi-card">'
     f'<div class="kpi-header"><span>👥 인구</span><span style="color:{pop_color};font-family:monospace;">({pop_sign}{sim["pop_growth"]}%)</span></div>'
-    f'<div class="kpi-value" style="color:#38BDF8;">{sim["population"]:,}</div>'
-    f'<div class="kpi-bar-bg"><div class="kpi-bar-fill" style="width:{min(100, int(sim["population"]/2800))}%;background:#38BDF8;"></div></div>'
+    f'<div class="kpi-value" style="color:#0284C7;">{sim["population"]:,}</div>'
+    f'<div class="kpi-bar-bg"><div class="kpi-bar-fill" style="width:{min(100, int(sim["population"]/2800))}%;background:#0284C7;"></div></div>'
     f"</div>",
     unsafe_allow_html=True,
 )
 
 b_sign = "+" if sim["budget_delta"] >= 0 else ""
-b_delta_col = "#34D399" if sim["budget_delta"] >= 0 else "#FB7185"
-b_val_col = "#34D399" if sim["budget"] >= 400 else ("#FBBF24" if sim["budget"] >= 0 else "#FB7185")
+b_delta_col = "#059669" if sim["budget_delta"] >= 0 else "#E11D48"
+b_val_col = "#059669" if sim["budget"] >= 400 else ("#D97706" if sim["budget"] >= 0 else "#E11D48")
 kpi_cols[1].markdown(
     f'<div class="kpi-card">'
     f'<div class="kpi-header"><span>💰 재정 (수지)</span><span style="color:{b_delta_col};font-family:monospace;">({b_sign}{sim["budget_delta"]}억)</span></div>'
@@ -1618,19 +1670,19 @@ kpi_cols[1].markdown(
 h_status = "매우만족" if sim["happiness"] >= 75 else ("양호" if sim["happiness"] >= 58 else "주의")
 kpi_cols[2].markdown(
     f'<div class="kpi-card">'
-    f'<div class="kpi-header"><span>😊 시민 행복도</span><span style="color:#FCD34D;">({h_status})</span></div>'
-    f'<div class="kpi-value" style="color:#FBBF24;">{sim["happiness"]}%</div>'
-    f'<div class="kpi-bar-bg"><div class="kpi-bar-fill" style="width:{sim["happiness"]}%;background:#FBBF24;"></div></div>'
+    f'<div class="kpi-header"><span>😊 시민 행복도</span><span style="color:#B45309;">({h_status})</span></div>'
+    f'<div class="kpi-value" style="color:#D97706;">{sim["happiness"]}%</div>'
+    f'<div class="kpi-bar-bg"><div class="kpi-bar-fill" style="width:{sim["happiness"]}%;background:#F59E0B;"></div></div>'
     f"</div>",
     unsafe_allow_html=True,
 )
 
 if m["power"]["blackout"] or m["water"]["outage"]:
     u_status = "정전경보!" if m["power"]["blackout"] else "단수경보!"
-    u_col = "#FB7185"
+    u_col = "#E11D48"
 else:
     u_status = "안정" if util_score >= 85 else "보통"
-    u_col = "#34D399"
+    u_col = "#059669"
 kpi_cols[3].markdown(
     f'<div class="kpi-card">'
     f'<div class="kpi-header"><span>⚡💧 전력/수도 안정성</span><span style="color:{u_col};">({u_status})</span></div>'
@@ -1641,11 +1693,11 @@ kpi_cols[3].markdown(
 )
 
 if pol <= 38:
-    p_status, p_col = "쾌적", "#34D399"
+    p_status, p_col = "쾌적", "#059669"
 elif pol <= 62:
-    p_status, p_col = "보통", "#FBBF24"
+    p_status, p_col = "보통", "#D97706"
 else:
-    p_status, p_col = "오염위험", "#FB7185"
+    p_status, p_col = "오염위험", "#E11D48"
 kpi_cols[4].markdown(
     f'<div class="kpi-card">'
     f'<div class="kpi-header"><span>🌿 환경오염도</span><span style="color:{p_col};">({p_status})</span></div>'
@@ -1665,14 +1717,15 @@ if sim["last_event"]:
         if ev["type"] == "danger"
         else ("🎉 도시 호재 속보" if ev["type"] == "good" else "⚠️ 도시 운영 주의보")
     )
+    badge_col = "#BE123C" if ev["type"] == "danger" else ("#047857" if ev["type"] == "good" else "#B45309")
     st.markdown(
         f'<div class="event-banner {cls_map.get(ev["type"], "event-warn")}">'
         f"<div>"
-        f'<div style="font-size:11px; font-weight:800; color:#FDE68A; letter-spacing:0.5px;">{badge_label} ({ev["year"]}년 발생)</div>'
-        f'<div style="font-size:17px; font-weight:800; color:#FFFFFF; margin-top:2px;">{ev["title"]}</div>'
-        f'<div style="font-size:12.5px; color:#E2E8F0; margin-top:3px;">{ev["desc"]}</div>'
+        f'<div style="font-size:11px; font-weight:800; color:{badge_col}; letter-spacing:0.5px;">{badge_label} ({ev["year"]}년 발생)</div>'
+        f'<div style="font-size:17px; font-weight:800; color:#0F172A; margin-top:2px;">{ev["title"]}</div>'
+        f'<div style="font-size:12.5px; color:#334155; margin-top:3px;">{ev["desc"]}</div>'
         f"</div>"
-        f'<div style="background:rgba(30,38,56,0.82); border:1px solid rgba(255,255,255,0.22); padding:8px 14px; border-radius:10px; font-family:monospace; font-size:12px; color:#38BDF8; white-space:nowrap;">'
+        f'<div style="background:#FFFFFF; border:1px solid #CBD5E1; padding:8px 14px; border-radius:10px; font-family:monospace; font-size:12px; font-weight:700; color:#0369A1; white-space:nowrap;">'
         f'{ev["impact_str"]}</div></div>',
         unsafe_allow_html=True,
     )
@@ -1736,9 +1789,9 @@ with tab1:
             target_col.markdown(
                 f'<div class="sub-card">'
                 f'<div style="display:flex;justify-content:space-between;font-weight:700;font-size:13px;">'
-                f'<span style="color:#FFFFFF;">{target}</span>'
+                f'<span style="color:#0F172A;">{target}</span>'
                 f'<span style="color:{color_hex};font-size:11.5px;">{direction}</span></div>'
-                f'<div style="font-size:12px;color:#E2E8F0;margin-top:5px;line-height:1.5;">{desc}</div>'
+                f'<div style="font-size:12px;color:#334155;margin-top:5px;line-height:1.5;">{desc}</div>'
                 f"</div>",
                 unsafe_allow_html=True,
             )
@@ -1747,12 +1800,12 @@ with tab1:
         alonso_r0 = max(50, round(115 + sim["budgets"]["transport"] * 1.1 + sim["budgets"]["economy"] * 0.8 - pol * 0.65))
         alonso_k = round(1.2 + sim["budgets"]["transport"] * 0.04, 2)
         gini_note = "갈등 임계(0.40) 초과!" if sim["gini"] > 0.40 else "안정 범위 유지"
-        gini_col = "#FB7185" if sim["gini"] > 0.40 else "#34D399"
+        gini_col = "#E11D48" if sim["gini"] > 0.40 else "#059669"
 
         st.markdown(
             f'<div class="panel-box">'
-            f'<div style="font-weight:800;color:#FBBF24;font-size:14px;margin-bottom:10px;">📐 실시간 5대 도시·거시경제 공식 현황</div>'
-            f'<div style="font-size:12.5px;line-height:1.85;color:#E2E8F0;">'
+            f'<div style="font-weight:800;color:#B45309;font-size:14px;margin-bottom:10px;">📐 실시간 5대 도시·거시경제 공식 현황</div>'
+            f'<div style="font-size:12.5px;line-height:1.85;color:#1E293B;">'
             f'• <b>콥-더글라스 생산함수:</b> A = <code>{sim["tfp_a"]:.3f}</code>, GDP = <code>{sim["gdp"]:.2f}조</code> ({sim["gdp_growth"]:+.2f}%)<br/>'
             f'• <b>래퍼 곡선·재정승수:</b> 소득세 <code>{sim["income_tax"]}%</code> · 법인세 <code>{sim["corp_tax"]}%</code> (수지 <code>{sim["budget_delta"]:+d}억</code>)<br/>'
             f'• <b>오쿤·필립스 곡선:</b> 실업률 <code>{sim["unemployment"]}%</code> · 물가상승률 <code>{sim["inflation"]}%</code><br/>'
@@ -1856,7 +1909,7 @@ with tab3:
 
         for title, msg in alerts:
             st.markdown(
-                f"<div class='sub-card'><b>{title}</b><div style='font-size:12px;color:#E2E8F0;margin-top:4px;'>{msg}</div></div>",
+                f"<div class='sub-card'><b style='color:#0F172A;'>{title}</b><div style='font-size:12px;color:#334155;margin-top:4px;'>{msg}</div></div>",
                 unsafe_allow_html=True,
             )
 
@@ -1881,11 +1934,11 @@ with tab3:
     with t3_right:
         st.markdown("##### ⚡ 효원시 돌발 이벤트 타임라인 로그")
         for log in sim["event_logs"][:6]:
-            tag_col = "#34D399" if log["type"] == "good" else ("#FB7185" if log["type"] == "danger" else "#FBBF24")
+            tag_col = "#059669" if log["type"] == "good" else ("#E11D48" if log["type"] == "danger" else "#D97706")
             st.markdown(
                 f'<div class="sub-card" style="border-left: 3.5px solid {tag_col};">'
                 f'<div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;">'
-                f'<span style="color:#FFFFFF;">[{log["year"]}년] {log["title"]}</span>'
+                f'<span style="color:#0F172A;">[{log["year"]}년] {log["title"]}</span>'
                 f'<span style="color:{tag_col};font-family:monospace;font-size:11px;">{log["impact_str"]}</span>'
                 f"</div></div>",
                 unsafe_allow_html=True,
